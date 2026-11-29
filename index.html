@@ -286,28 +286,192 @@ table.diff td.old{color:var(--muted);text-decoration:line-through}
 .drive-pill.attn{border-color:var(--warn);color:var(--warn);font-weight:500}
 .foot{padding:28px 0 40px;font-size:12px;color:var(--muted)}
 .foot a{color:var(--muted)}
+
+/* =====================================================================
+   Estilo Oku: barra lateral, rejilla de tarjetas y acabado general.
+   Va al final para sobrescribir las reglas anteriores.
+   ===================================================================== */
+:root{--bg:#ffffff;--side:#fbfbfa;--rule:#ececea;--rule-2:#dcdcd8;--tint:#f4f4f2;--hover:#f3f3f1;--active:#ededeb;--r:8px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* Acabado general: sin mayúsculas forzadas, esquinas suaves */
+.btn{text-transform:none;letter-spacing:0;font-size:14px;min-height:44px;border-radius:var(--r)}
+.btn.sm{min-height:36px;font-size:13px;padding:0 12px}
+.eyebrow{text-transform:none;letter-spacing:0;font-size:12.5px}
+label.field > span,.facts dt,.kv dt,details summary,.stat .l,.fail-group h3,table.diff th,.ct-src{text-transform:none;letter-spacing:0;font-size:12.5px}
+.seg{border-radius:var(--r)}
+.seg button{text-transform:none;letter-spacing:0;font-size:13px}
+.panel{border-radius:10px;padding:24px}
+.input,select.input,textarea.input,.tag-input{border-radius:var(--r);border-color:var(--rule-2)}
+.chip{border-radius:999px;padding:3px 10px;border-color:var(--rule)}
+.chip.on{background:var(--ink);border-color:var(--ink)}
+.notice{border-radius:0 var(--r) var(--r) 0}
+.close{border-radius:var(--r);border-color:var(--rule);font-size:20px}
+.modal{background:rgba(20,20,20,.28)}
+.modal .sheet{background:#fff}
+@media (min-width:760px){.modal .sheet{border-radius:14px;border:0;box-shadow:0 20px 60px rgba(0,0,0,.18);padding:28px}}
+.drop{border-radius:12px;border-color:var(--rule-2)}
+.bulkbar{border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.08);border-color:var(--rule-2)}
+.toast{border-radius:var(--r)}
+
+/* Estructura: barra lateral + contenido */
+.app{display:flex;min-height:100vh}
+.side{width:232px;flex:none;background:var(--side);border-right:1px solid var(--rule);padding:20px 12px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:8px;padding:0 10px;font-family:var(--serif);font-size:22px;line-height:1.1}
+.brand em{font-style:italic;color:var(--ink-2)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav h3{margin:0 0 6px;padding:0 10px;font-size:12px;font-weight:500;color:var(--muted)}
+.shelves{display:flex;flex-direction:column;gap:2px}
+.nav .item{appearance:none;display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:6px 10px;border:0;border-radius:6px;background:none;cursor:pointer;text-align:left;color:#333;font-size:14px}
+.nav .item:hover{background:var(--hover)}
+.nav .item[aria-current="page"]{background:var(--active);color:var(--ink);font-weight:500}
+.nav .item svg.i{color:#555}
+.nav .item > span:first-of-type{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav .item .n{margin-left:auto;font-size:12px;color:#9a9a96;font-weight:400;font-variant-numeric:tabular-nums}
+.side-empty{margin:0;padding:0 10px;font-size:12px;color:#9a9a96}
+.side-foot{margin-top:auto;padding:0 6px}
+.side-foot .drive-pill{margin:0}
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.content > main{flex:1;width:100%}
+.wrap{max-width:1162px;padding:0 32px}
+main.wrap{padding-top:40px}
+#view-process,#view-data{max-width:880px;margin:0 auto}
+.page-title{margin:0;font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;letter-spacing:-.01em}
+.page-title small{font-family:var(--sans);font-size:13px;color:var(--muted);margin-left:10px;letter-spacing:0;font-variant-numeric:tabular-nums}
+section.view > .page-title{margin-bottom:8px}
+
+/* Cabecera de la biblioteca: buscador e iconos */
+.lib-head{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.lib-head .page-title{flex:1 1 auto}
+.tools{display:flex;align-items:center;gap:6px}
+.tool-icons{display:flex;align-items:center;gap:6px}
+.search{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:var(--r);background:#fff;width:280px;max-width:100%}
+.search:focus-within{border-color:#c9c9c5}
+.search input{border:0;outline:0;flex:1;min-width:0;background:transparent;font-size:15px;padding:0}
+.search input::placeholder{color:#9a9a96}
+.search svg.i{color:#9a9a96;width:16px;height:16px}
+.ibtn{appearance:none;position:relative;width:40px;height:40px;border:1px solid var(--rule);border-radius:var(--r);background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:#444;padding:0}
+.ibtn:hover{background:var(--hover)}
+.ibtn[aria-expanded="true"],.ibtn[aria-pressed="true"]{background:var(--active);border-color:var(--rule-2)}
+.ibtn.on::after{content:"";position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.ibtn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.ibtn.primary:hover{background:#2e2c28}
+.tsep{width:1px;height:22px;background:var(--rule);margin:0 4px}
+.lpop{position:absolute;z-index:60;min-width:230px;max-height:min(380px,70vh);overflow-y:auto;background:#fff;border:1px solid var(--rule);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.08);padding:6px}
+.lpop button{appearance:none;display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:6px 10px;border:0;border-radius:6px;background:none;cursor:pointer;text-align:left;font-size:14px;color:var(--ink)}
+.lpop button:hover,.lpop button:focus-visible{background:var(--hover);outline:0}
+.lpop .chk{width:16px;height:16px;flex:none}
+.lpop .n{margin-left:auto;padding-left:12px;font-size:12px;color:#9a9a96;font-variant-numeric:tabular-nums}
+.lpop .sep{height:1px;background:var(--rule);margin:6px 4px}
+.lpop .lbl{padding:6px 10px 4px;font-size:12px;color:var(--muted)}
+#tag-chips:empty{display:none}
+#tag-chips .pill{appearance:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 8px 0 12px;border-radius:15px;background:var(--active);font-size:12.5px;border:0;cursor:pointer;color:var(--ink)}
+#tag-chips .pill svg.i{width:14px;height:14px;color:var(--muted)}
+section.view > #tag-chips{margin-top:14px}
+section.view > #books{margin-top:24px}
+
+/* Rejilla de tarjetas: portada con su proporción real, título y autor */
+.books{grid-template-columns:repeat(auto-fill,minmax(max(176px,calc((100% - 48px) / 5)),1fr));gap:12px}
+.book{border:1px solid var(--rule);border-radius:6px;background:#fff;padding:14px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;transition:border-color .15s,box-shadow .15s}
+.book:hover{border-color:#d9d9d5;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.book:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.books .cover{height:282px;width:100%;aspect-ratio:auto;border:0;border-radius:0;background:none;overflow:visible;display:flex;align-items:center;justify-content:center}
+.books .cover img{position:static;inset:auto;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;background:#f1f1f1;box-shadow:0 1px 2px rgba(0,0,0,.12),0 6px 14px rgba(0,0,0,.08)}
+.books .cover .ph{position:static;inset:auto;width:min(178px,100%);height:100%;background:var(--tint);padding:12px;display:flex;align-items:center;justify-content:center;text-align:center}
+.books .cover .ph::before,.books .cover .ph .pa{display:none}
+.books .cover .ph .pt{font-size:17px;line-height:1.2;color:#8a8a87;-webkit-line-clamp:6}
+.books .cover:has(img) .ph{display:none}
+.book .bt{font-family:var(--sans);font-size:13px;font-weight:500;line-height:1.3;margin:0;width:100%}
+.book .bmeta{width:100%;min-width:0}
+.book .ba{font-size:12px;color:var(--muted);margin-top:2px}
+.book .sel{top:8px;left:8px;border-radius:6px;z-index:1}
+.book.picked{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.book.picked .cover{outline:0}
+.books > .empty{border:1px dashed var(--rule-2);border-radius:12px;padding:56px 24px}
+
+/* Ficha: la portada también con su proporción real */
+.detail .cover{aspect-ratio:auto;border:0;background:none;overflow:visible}
+.detail .cover:not(:has(img)){aspect-ratio:2/3;border:1px solid var(--rule)}
+.detail .cover img{position:static;width:100%;height:auto;object-fit:contain;box-shadow:0 1px 2px rgba(0,0,0,.12),0 10px 24px rgba(0,0,0,.12)}
+.detail .cover:has(img) .ph{display:none}
+
+.cover-tools .btn{white-space:normal;text-align:left;justify-content:flex-start;height:auto;min-height:36px;padding:8px 12px;line-height:1.3}
+#sheet [data-fixer] .seg[data-role="tabs"]{margin-bottom:14px}
+/* Pantallas medianas: el título va en su fila y el buscador ocupa el ancho */
+@media (max-width:1099px){
+  .lib-head .page-title{flex-basis:100%}
+  .tools{width:100%}
+  .search{flex:1 1 auto;width:auto;min-width:0}
+}
+/* Móvil: la barra lateral pasa arriba */
+@media (max-width:759px){
+  .app{flex-direction:column}
+  .side{width:auto;height:auto;position:relative;border-right:0;border-bottom:1px solid var(--rule);padding:12px 12px 10px;gap:10px;overflow:visible}
+  .brand{padding:0 4px;font-size:20px}
+  .side-foot{position:absolute;top:10px;right:12px;margin:0;padding:0}
+  .main-nav{flex-direction:row}
+  .main-nav .item{justify-content:center;flex:1 1 0;min-width:0;gap:6px;padding:6px 6px}
+  .main-nav .item .n{display:none}
+  .nav h3{display:none}
+  .shelves{flex-direction:row;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .shelves .item{width:auto;flex:none;white-space:nowrap}
+  .shelf-nav:has(.side-empty){display:none}
+  .wrap{padding:0 16px}
+  main.wrap{padding-top:24px}
+  .page-title{font-size:28px}
+  .lib-head .page-title{flex-basis:100%}
+  .tools{width:100%;flex-wrap:wrap}
+  .search{flex:1 1 100%;width:auto}
+  .tool-icons{width:100%;justify-content:flex-end}
+}
+@media (max-width:379px){
+  .main-nav .item svg.i{display:none}
+}
+@media (max-width:559px){
+  .books{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .book{padding:10px 8px}
+  .books .cover{height:236px}
+  .books .cover .ph{width:min(148px,100%)}
+  .books .cover .ph .pt{font-size:14px}
+}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <div class="top-inner">
-      <div class="brand">
-        <h1>Biblioteca <em>personal</em></h1>
-      </div>
-      <button class="drive-pill" id="drive-pill" type="button" hidden></button>
-    </div>
-    <nav class="tabs" role="tablist">
-      <button class="tab" role="tab" data-view="library" aria-selected="true">Biblioteca<span class="count" id="lib-count"></span></button>
-      <button class="tab" role="tab" data-view="process" aria-selected="false">Procesar</button>
-      <button class="tab" role="tab" data-view="data" aria-selected="false">Datos</button>
-    </nav>
-  </div>
-</header>
-
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H19v-3"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-shelf" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7h3v14M10 21V4h3v17"/><path d="M15.5 8.2l2.9-.8 3.1 12.7-2.9.8z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4"/><path d="M17 20V4M13 8l4-4 4 4"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-select" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+</svg>
+<div class="app">
+<aside class="side" aria-label="Navegación">
+  <div class="brand"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Biblioteca <em>personal</em></span></div>
+  <nav class="nav main-nav" aria-label="Secciones">
+    <button class="item" type="button" data-view="library" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Biblioteca</span><span class="n" id="lib-count"></span></button>
+    <button class="item" type="button" data-view="process"><svg class="i" aria-hidden="true"><use href="#i-scan"/></svg><span>Procesar</span></button>
+    <button class="item" type="button" data-view="data"><svg class="i" aria-hidden="true"><use href="#i-db"/></svg><span>Datos</span></button>
+  </nav>
+  <nav class="nav shelf-nav" aria-label="Estanterías">
+    <h3>Estanterías</h3>
+    <div class="shelves" id="shelves"></div>
+  </nav>
+  <div class="side-foot"><button class="drive-pill" id="drive-pill" type="button" hidden></button></div>
+</aside>
+<div class="content">
 <main class="wrap">
   <!-- ================= PROCESAR ================= -->
   <section class="view" id="view-process" hidden>
+    <h1 class="page-title">Procesar</h1>
     <div id="resume" hidden></div>
 
     <div class="panel" id="progress" hidden>
@@ -359,26 +523,18 @@ table.diff td.old{color:var(--muted);text-decoration:line-through}
 
   <!-- ================= BIBLIOTECA ================= -->
   <section class="view" id="view-library">
-    <div class="toolbar">
-      <input class="input" id="q" type="search" placeholder="Buscar título, autor, ISBN, editorial…" autocomplete="off">
-      <select class="input" id="f-tag"></select>
-      <select class="input" id="f-shelf"></select>
-      <select class="input" id="f-read"></select>
-      <select class="input" id="f-sort">
-        <option value="chrono">Cronológico por autor</option>
-        <option value="title">Título A–Z</option>
-        <option value="author">Autor A–Z</option>
-        <option value="year-asc">Año, más antiguo</option>
-        <option value="year-desc">Año, más reciente</option>
-        <option value="added">Añadidos recientemente</option>
-      </select>
-    </div>
-    <div class="lib-meta">
-      <div class="eyebrow" id="lib-info"></div>
-      <div class="btn-row">
-        <button class="btn ghost sm" id="select-btn">Seleccionar</button>
-        <button class="btn ghost sm" id="tags-btn">Etiquetas</button>
-        <button class="btn sm" id="add-btn">Añadir libro</button>
+    <div class="lib-head">
+      <h1 class="page-title"><span id="lib-title">Biblioteca</span><small id="lib-info"></small></h1>
+      <div class="tools">
+        <label class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Buscar" aria-label="Buscar título, autor, ISBN, editorial…" autocomplete="off"></label>
+        <div class="tool-icons">
+          <button class="ibtn" type="button" data-pop="sort" title="Ordenar" aria-label="Ordenar" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-sort"/></svg></button>
+          <button class="ibtn" type="button" data-pop="tag" title="Etiquetas" aria-label="Etiquetas" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg></button>
+          <button class="ibtn" type="button" data-pop="read" title="Lectura" aria-label="Lectura" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg></button>
+          <span class="tsep" aria-hidden="true"></span>
+          <button class="ibtn" type="button" id="select-btn" title="Seleccionar" aria-label="Seleccionar" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-select"/></svg></button>
+          <button class="ibtn primary" type="button" id="add-btn" title="Añadir libro" aria-label="Añadir libro"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        </div>
       </div>
     </div>
     <div class="chips" id="tag-chips"></div>
@@ -406,6 +562,7 @@ table.diff td.old{color:var(--muted);text-decoration:line-through}
 
   <!-- ================= DATOS ================= -->
   <section class="view" id="view-data" hidden>
+    <h1 class="page-title">Datos</h1>
     <div class="panel" id="drive-panel">
       <div class="eyebrow">Sincronización</div>
       <h2>Google Drive</h2>
@@ -476,6 +633,8 @@ table.diff td.old{color:var(--muted);text-decoration:line-through}
   </section>
 </main>
 <footer class="foot"><div class="wrap"><a href="privacidad.html">Privacidad</a></div></footer>
+</div>
+</div>
 
 
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
@@ -3368,18 +3527,77 @@ function renderFilters() {
   const tags = allTags(), shelves = allShelves();
   if (f.tag && f.tag !== '__none' && !tags.some(t => t[0] === f.tag)) f.tag = '';
   if (f.shelf && f.shelf !== '__none' && !shelves.some(t => t[0] === f.shelf)) f.shelf = '';
-  $('#f-tag').innerHTML = `<option value="">Todas las etiquetas</option><option value="__none">Sin etiqueta</option>` +
-    tags.map(([t, n]) => `<option value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
-  $('#f-tag').value = f.tag;
-  $('#f-shelf').innerHTML = `<option value="">Todas las estanterías</option><option value="__none">Sin estantería</option>` +
-    shelves.map(([t, n]) => `<option value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
-  $('#f-shelf').value = f.shelf;
-  $('#f-read').innerHTML = `<option value="">Cualquier lectura</option><option value="pendiente">Pendiente</option><option value="leyendo">Leyendo</option><option value="leido">Leído</option><option value="__none">Sin indicar</option>`;
-  $('#f-read').value = f.read;
-  $('#f-sort').value = f.sort;
-  $('#tag-chips').innerHTML = tags.map(([t, n]) => `<button class="chip ${f.tag === t ? 'on' : ''}" data-chip="${esc(t)}">${esc(t)} <span style="opacity:.6">${n}</span></button>`).join('');
+  renderShelfNav(shelves);
+  // Filtros activos (etiqueta y lectura) como pastillas para quitarlos
+  const pills = [];
+  if (f.tag) pills.push(['tag', f.tag === '__none' ? 'Sin etiqueta' : f.tag]);
+  if (f.read) pills.push(['read', f.read === '__none' ? 'Lectura sin indicar' : READ_SHORT[f.read]]);
+  $('#tag-chips').innerHTML = pills.map(([k, l]) => `<button class="pill" type="button" data-unfilter="${k}" aria-label="Quitar filtro: ${esc(l)}">${esc(l)}<svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>`).join('');
+  $$('[data-pop]').forEach(b => {
+    const k = b.dataset.pop;
+    b.classList.toggle('on', k === 'sort' ? f.sort !== 'chrono' : !!f[k]);
+  });
   $('#dl-tags').innerHTML = tags.map(([t]) => `<option value="${esc(t)}">`).join('');
   $('#dl-shelves').innerHTML = shelves.map(([t]) => `<option value="${esc(t)}">`).join('');
+}
+function renderShelfNav(shelves = allShelves()) {
+  const f = state.libFilter;
+  const onLib = currentView === 'library';
+  const none = libraryRecords().filter(r => !r.shelf).length;
+  const item = (v, label, n, icon) => `<button class="item" type="button" data-shelf="${esc(v)}" ${onLib && f.shelf === v ? 'aria-current="page"' : ''}><svg class="i" aria-hidden="true"><use href="#${icon}"/></svg><span>${esc(label)}</span><span class="n">${n}</span></button>`;
+  $('#shelves').innerHTML = shelves.length
+    ? shelves.map(([t, n]) => item(t, t, n, 'i-shelf')).join('') + (none ? item('__none', 'Sin estantería', none, 'i-inbox') : '')
+    : `<p class="side-empty">Asigna estanterías en la ficha de cada libro para verlas aquí.</p>`;
+  $$('.main-nav .item').forEach(b => {
+    const cur = b.dataset.view === currentView && !(currentView === 'library' && f.shelf);
+    cur ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  });
+}
+/* Menús de los iconos de la biblioteca (ordenar, etiquetas, lectura) */
+const SORT_LABELS = [['chrono', 'Cronológico por autor'], ['title', 'Título A–Z'], ['author', 'Autor A–Z'], ['year-asc', 'Año, más antiguo'], ['year-desc', 'Año, más reciente'], ['added', 'Añadidos recientemente']];
+let libPop = null;
+function closeLibPop() {
+  $$('.lpop').forEach(p => p.remove());
+  $$('[data-pop]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  libPop = null;
+}
+function openLibPop(kind) {
+  closeLibPop();
+  const btn = $(`[data-pop="${kind}"]`);
+  if (!btn) return;
+  const f = state.libFilter;
+  const ck = on => on ? `<svg class="i chk" aria-hidden="true"><use href="#i-check"/></svg>` : `<span class="chk"></span>`;
+  const opt = (key, v, label, n) => `<button type="button" role="menuitemradio" aria-checked="${f[key] === v}" data-lpset="${key}" data-v="${esc(v)}">${ck(f[key] === v)}<span>${esc(label)}</span>${n != null ? `<span class="n">${n}</span>` : ''}</button>`;
+  const recs = libraryRecords();
+  let html = '';
+  if (kind === 'sort') html = SORT_LABELS.map(([v, l]) => opt('sort', v, l)).join('');
+  if (kind === 'read') {
+    const cnt = v => recs.filter(r => v === '__none' ? !r.readStatus : r.readStatus === v).length;
+    html = opt('read', '', 'Cualquier lectura') + '<div class="sep"></div>' +
+      [['pendiente', 'Pendiente'], ['leyendo', 'Leyendo'], ['leido', 'Leído'], ['__none', 'Sin indicar']].map(([v, l]) => opt('read', v, l, cnt(v))).join('');
+  }
+  if (kind === 'tag') {
+    const tags = allTags();
+    const noTag = recs.filter(r => !(r.tags || []).length).length;
+    html = opt('tag', '', 'Todas las etiquetas') + '<div class="sep"></div>' +
+      tags.map(([t, n]) => opt('tag', t, t, n)).join('') +
+      (noTag ? opt('tag', '__none', 'Sin etiqueta', noTag) : '') +
+      `<div class="sep"></div><button type="button" role="menuitem" data-lpact="manage-tags"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg><span>Gestionar etiquetas…</span></button>`;
+  }
+  const pop = document.createElement('div');
+  pop.className = 'lpop';
+  pop.setAttribute('role', 'menu');
+  pop.setAttribute('aria-label', btn.getAttribute('aria-label'));
+  pop.innerHTML = html;
+  document.body.appendChild(pop);
+  const r = btn.getBoundingClientRect();
+  const left = Math.min(r.right - pop.offsetWidth, document.documentElement.clientWidth - pop.offsetWidth - 8);
+  pop.style.left = Math.max(8, left) + window.scrollX + 'px';
+  pop.style.top = r.bottom + 6 + window.scrollY + 'px';
+  btn.setAttribute('aria-expanded', 'true');
+  libPop = kind;
+  const first = pop.querySelector('[aria-checked="true"]') || pop.querySelector('button');
+  if (first) first.focus({ preventScroll: true });
 }
 function filteredLibrary() {
   const f = state.libFilter;
@@ -3426,7 +3644,10 @@ function renderLibrary() {
   renderFilters();
   const list = filteredLibrary();
   const total = libraryRecords().length;
-  $('#lib-info').textContent = total ? `${list.length} de ${total} libros` : '';
+  const f = state.libFilter;
+  $('#lib-title').textContent = f.shelf ? (f.shelf === '__none' ? 'Sin estantería' : f.shelf) : 'Biblioteca';
+  const filtered = f.q || f.tag || f.read || f.shelf;
+  $('#lib-info').textContent = !total ? '' : filtered ? `${list.length} de ${total}` : `${total}`;
   const grid = $('#books');
   grid.classList.toggle('selecting', state.selecting);
   $('#view-library').classList.toggle('selecting', state.selecting);
@@ -3435,17 +3656,18 @@ function renderLibrary() {
   } else if (!list.length) {
     grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="serif">Sin resultados</span>Ningún libro cumple los filtros.</div>`;
   } else {
-    grid.innerHTML = list.map(r => `<div class="book ${state.picked.has(r.id) ? 'picked' : ''}" data-book="${r.id}">
-      <div class="sel">${state.picked.has(r.id) ? '✓' : ''}</div>
+    grid.innerHTML = list.map(r => `<div class="book ${state.picked.has(r.id) ? 'picked' : ''}" data-book="${r.id}" role="button" tabindex="0" aria-label="${esc(r.title)}${authorsStr(r) ? ', de ' + esc(authorsStr(r)) : ''}"${state.selecting ? ` aria-pressed="${state.picked.has(r.id)}"` : ''}>
+      <div class="sel" aria-hidden="true">${state.picked.has(r.id) ? '✓' : ''}</div>
       ${coverHTML(r)}
-      <div class="bt">${esc(r.title)}</div>
-      <div class="ba">${esc(authorsStr(r))}</div>
-      <div class="bm">${esc([r.authorBirth ? lifeSpan(r) : '', r.year ? 'obra ' + fmtYear(r.year) : '', r.shelf, r.extraCopy ? 'otro ejemplar' : ''].filter(Boolean).join(' · '))}${issuesPending(r) ? ' · <span style="color:var(--warn)">revisar</span>' : ''}</div>
+      <div class="bmeta"><div class="bt">${esc(r.title)}</div><div class="ba">${esc(authorsStr(r))}</div></div>
     </div>`).join('');
   }
   $('#bulkbar').hidden = !state.selecting;
   $('#bulk-info').textContent = `${state.picked.size} seleccionado${state.picked.size === 1 ? '' : 's'}`;
-  $('#select-btn').textContent = state.selecting ? 'Terminar selección' : 'Seleccionar';
+  const sb = $('#select-btn');
+  sb.setAttribute('aria-pressed', String(state.selecting));
+  sb.title = state.selecting ? 'Terminar selección' : 'Seleccionar';
+  sb.setAttribute('aria-label', sb.title);
 }
 
 /* Ficha del libro */
@@ -3972,8 +4194,9 @@ async function renderStorage() {
 let currentView = 'library';
 function showView(v) {
   currentView = v;
-  $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.view === v)));
+  closeLibPop();
   $$('section.view').forEach(s => { s.hidden = s.id !== 'view-' + v; });
+  renderShelfNav();
   if (v === 'library') renderLibrary();
   if (v === 'data') renderStorage();
   window.scrollTo(0, 0);
@@ -3982,13 +4205,19 @@ function renderAll() {
   renderList();
   renderSummary();
   renderLibCount();
+  renderShelfNav();
   if (currentView === 'library') renderLibrary();
   if (currentView === 'data') renderStorage();
 }
 
 /* ---------------- eventos ---------------- */
 function bind() {
-  $$('.tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
+  $('.side').addEventListener('click', e => {
+    const v = e.target.closest('[data-view]');
+    if (v) { if (v.dataset.view === 'library') state.libFilter.shelf = ''; showView(v.dataset.view); return; }
+    const sh = e.target.closest('[data-shelf]');
+    if (sh) { state.libFilter.shelf = sh.dataset.shelf; showView('library'); }
+  });
   const input = $('#file-input');
   input.addEventListener('change', () => { const fs = [...input.files]; input.value = ''; if (fs.length) processFiles(fs); });
   const drop = $('#drop');
@@ -4053,13 +4282,38 @@ function bind() {
   const f = state.libFilter;
   let qTimer;
   $('#q').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => { f.q = e.target.value; renderLibrary(); }, 120); });
-  $('#f-tag').addEventListener('change', e => { f.tag = e.target.value; renderLibrary(); });
-  $('#f-shelf').addEventListener('change', e => { f.shelf = e.target.value; renderLibrary(); });
-  $('#f-read').addEventListener('change', e => { f.read = e.target.value; renderLibrary(); });
-  $('#f-sort').addEventListener('change', e => { f.sort = e.target.value; renderLibrary(); });
+  // Iconos: ordenar, etiquetas, lectura
+  $$('[data-pop]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const k = b.dataset.pop;
+    libPop === k ? closeLibPop() : openLibPop(k);
+  }));
+  document.addEventListener('click', e => {
+    if (!libPop) return;
+    const set = e.target.closest('.lpop [data-lpset]');
+    if (set) { f[set.dataset.lpset] = set.dataset.v; closeLibPop(); renderLibrary(); return; }
+    if (e.target.closest('.lpop [data-lpact="manage-tags"]')) { closeLibPop(); openTagsModal(); return; }
+    if (!e.target.closest('.lpop')) closeLibPop();
+  });
+  document.addEventListener('keydown', e => {
+    if (!libPop) return;
+    if (e.key === 'Escape') { const k = libPop; closeLibPop(); const b = $(`[data-pop="${k}"]`); if (b) b.focus(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const items = $$('.lpop button');
+      const i = items.indexOf(document.activeElement);
+      const n = items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+      if (n) { e.preventDefault(); n.focus(); }
+    }
+  });
+  window.addEventListener('resize', () => { if (libPop) openLibPop(libPop); });
   $('#tag-chips').addEventListener('click', e => {
-    const c = e.target.closest('[data-chip]'); if (!c) return;
-    f.tag = f.tag === c.dataset.chip ? '' : c.dataset.chip; renderLibrary();
+    const c = e.target.closest('[data-unfilter]'); if (!c) return;
+    f[c.dataset.unfilter] = ''; renderLibrary();
+  });
+  $('#books').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const b = e.target.closest('[data-book]'); if (!b || e.target !== b) return;
+    e.preventDefault(); b.click();
   });
   $('#books').addEventListener('click', e => {
     const b = e.target.closest('[data-book]'); if (!b) return;
@@ -4074,7 +4328,6 @@ function bind() {
   $('#bulk-all').addEventListener('click', () => { filteredLibrary().forEach(r => state.picked.add(r.id)); renderLibrary(); });
   $('#bulk-none').addEventListener('click', () => { state.picked.clear(); renderLibrary(); });
   $('#add-btn').addEventListener('click', openAddModal);
-  $('#tags-btn').addEventListener('click', openTagsModal);
 
   // Modal
   $('#modal').addEventListener('click', async e => {

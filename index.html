@@ -221,12 +221,10 @@ details summary{cursor:pointer;font-size:11px;font-weight:500;letter-spacing:.14
 .nh1{font-size:26px}.nh2{font-size:22px}.nh3{font-size:20px}
 .nh4{font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--muted);margin:16px 0 6px}
 .nhr{border:0;border-top:1px solid var(--rule);margin:20px 0}
-.nidx{list-style:none;margin:0;padding:0}
-.nidx li{display:flex;align-items:flex-end;gap:0;padding:4px 0;font-size:15px;line-height:1.4;break-inside:avoid}
-.nidx .nt{flex:0 1 auto}
-.nidx .nl{flex:1 0 14px;border-bottom:1px dotted var(--rule-2);margin:0 8px .38em}
-.nidx .np{flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:14px}
-@media (min-width:900px){.nidx.cols{columns:2;column-gap:44px}}
+.nrun{margin:0;font-size:15.5px;line-height:1.75;max-width:82ch}
+.nrun .np{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13.5px}
+/* Al buscar, una entrada por línea */
+.nbody.filtering .nrun .ne{display:block;padding:2px 0}
 .nlist{margin:6px 0;padding-left:20px}.nlist li{margin:3px 0}
 .np-text{margin:8px 0;line-height:1.55;max-width:72ch}
 .nbody code{font-size:13px;background:var(--tint);padding:1px 4px;border-radius:3px}
@@ -3799,8 +3797,9 @@ const Notes = (() => {
       else if (b.type === 'hr') html += '<hr class="nhr">';
       else if (b.type === 'idx') {
         count += b.entries.length;
-        html += `<ul class="nidx${b.entries.length >= 8 ? ' cols' : ''}">` + b.entries.map(e =>
-          `<li data-s="${esc(nfold(e.topic + ' ' + e.pages))}"><span class="nt">${inline(e.topic)}</span><span class="nl" aria-hidden="true"></span><span class="np">${esc(fmtPages(e.pages))}</span></li>`).join('') + '</ul>';
+        // Un párrafo por capítulo, como en las notas: «Tema: páginas.»
+        html += '<p class="nrun">' + b.entries.map(e =>
+          `<span class="ne" data-s="${esc(nfold(e.topic + ' ' + e.pages))}"><span class="nt">${inline(e.topic)}</span>:&nbsp;<span class="np">${esc(fmtPages(e.pages))}</span>.</span>`).join(' ') + '</p>';
       } else if (b.type === 'ul') {
         count += b.items.length;
         html += '<ul class="nlist">' + b.items.map(it => `<li data-s="${esc(nfold(it))}">${inline(it)}</li>`).join('') + '</ul>';
@@ -3923,6 +3922,7 @@ function applyNotesFilter() {
   const body = $('#nbody');
   if (!body) return;
   const words = Notes.nfold(notesUI.filter).split(/\s+/).filter(Boolean);
+  body.classList.toggle('filtering', words.length > 0);
   let any = false;
   body.querySelectorAll('.nsect').forEach(sec => {
     const items = [...sec.querySelectorAll('[data-s]')];

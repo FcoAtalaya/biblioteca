@@ -1033,7 +1033,7 @@ const Core = (() => {
         }
       }
       if (o.title) rec.title = o.title;
-      if (o.authors) rec.authors = o.authors.split(/\s*[,;]\s*|\s+y\s+/).filter(Boolean);
+      if (o.authors) rec.authors = o.authors.split(/\s*[,;]\s*/).filter(Boolean);
       for (const k of ['publisher', 'year', 'editionYear', 'authorBirth', 'authorDeath', 'language', 'file', 'source', 'shelf', 'lentTo', 'notes', 'coverUrl', 'id']) if (o[k]) rec[k] = o[k];
       if (o.pages) rec.pages = o.pages.replace(/\D/g, '') || '';
       if (o.tags) rec.tags = o.tags.split(/\s*\|\s*/).filter(Boolean);

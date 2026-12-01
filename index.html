@@ -204,7 +204,38 @@ details summary{cursor:pointer;font-size:11px;font-weight:500;letter-spacing:.14
 .facts dd{margin:0;font-size:16px;line-height:1.35;word-break:break-word}
 .facts .full{grid-column:1 / -1}
 .facts .none{color:var(--muted)}
-.facts .notes{white-space:pre-wrap}
+/* Notas de lectura */
+#notes-import-panel.over{outline:2px dashed var(--ink);outline-offset:-8px}
+.nsec{margin-top:28px;padding-top:22px;border-top:1px solid var(--rule)}
+.nsec-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}
+.nsec-head h3{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.1;margin:0;margin-right:auto}
+.nsec-tools{display:flex;gap:8px;align-items:center}
+.nfilter{flex:1 1 220px;max-width:340px;min-height:40px;padding:6px 12px;font-size:15px}
+@media (max-width:639px){.nsec-head h3{flex-basis:100%}.nfilter{max-width:none;order:3;flex-basis:100%}}
+.npend{margin-bottom:16px}.npend .btn-row{margin-top:10px}
+.nempty{margin:0}
+.nbody{max-width:100%}
+.nbody .nsect + .nsect{margin-top:4px}
+.nh{font-family:var(--serif);font-weight:400;line-height:1.15;margin:22px 0 8px}
+.nsect:first-child > .nh:first-child{margin-top:0}
+.nh1{font-size:26px}.nh2{font-size:22px}.nh3{font-size:20px}
+.nh4{font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--muted);margin:16px 0 6px}
+.nhr{border:0;border-top:1px solid var(--rule);margin:20px 0}
+.nidx{list-style:none;margin:0;padding:0}
+.nidx li{display:flex;align-items:flex-end;gap:0;padding:4px 0;font-size:15px;line-height:1.4;break-inside:avoid}
+.nidx .nt{flex:0 1 auto}
+.nidx .nl{flex:1 0 14px;border-bottom:1px dotted var(--rule-2);margin:0 8px .38em}
+.nidx .np{flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:14px}
+@media (min-width:900px){.nidx.cols{columns:2;column-gap:44px}}
+.nlist{margin:6px 0;padding-left:20px}.nlist li{margin:3px 0}
+.np-text{margin:8px 0;line-height:1.55;max-width:72ch}
+.nbody code{font-size:13px;background:var(--tint);padding:1px 4px;border-radius:3px}
+.sheet.dropping{outline:2px dashed var(--ink);outline-offset:-10px}
+.ni-list{list-style:none;margin:0;padding:0}
+.ni-list li{display:grid;grid-template-columns:1fr;gap:8px;padding:12px 0;border-top:1px solid var(--rule)}
+@media (min-width:760px){.ni-list li{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.9fr);align-items:center;gap:14px}}
+.ni-t{font-family:var(--serif);font-size:19px;line-height:1.15}
+.ni-list select.input{min-height:42px;font-size:14px}
 .facts .chips .chip{cursor:default}
 .grid3{display:grid;grid-template-columns:1fr;gap:12px}
 @media (min-width:640px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -618,6 +649,17 @@ section.view > #books{margin-top:24px}
         <input type="file" id="update-input" accept=".csv,text/csv,text/plain" hidden>
       </div>
       <div id="update-result" style="margin-top:14px"></div>
+    </div>
+    <div class="panel" id="notes-import-panel">
+      <div class="eyebrow">Notas</div>
+      <h2>Importar notas de lectura</h2>
+      <p class="lede">Archivos .txt o .md con notas o índices temáticos («Tema: páginas.»). Un archivo puede traer varios libros si cada uno empieza con su título entre guiones bajos: <b>____ Título ____</b>. Cada bloque se empareja con su libro por el título y, si el archivo se llama como el autor, también por el autor. Antes de importar verás a qué libro va cada bloque.</p>
+      <div class="btn-row" style="margin-top:16px">
+        <label class="btn" for="notes-import-input">Seleccionar archivos</label>
+        <input type="file" id="notes-import-input" accept=".txt,.md,.markdown,text/plain,text/markdown" multiple hidden>
+        <span class="small">o arrástralos aquí</span>
+      </div>
+      <div id="notes-import-result" style="margin-top:14px"></div>
     </div>
     <div class="panel">
       <div class="eyebrow">Google Books</div>
@@ -3513,6 +3555,7 @@ function closeModal() {
   $('#modal').hidden = true;
   document.body.style.overflow = '';
   modalRec = null;
+  notesUI.id = null; notesUI.pending = null;
 }
 
 /* ---------------- biblioteca ---------------- */
@@ -3682,10 +3725,346 @@ function renderLibrary() {
   sb.setAttribute('aria-label', sb.title);
 }
 
+/* ---------------- Notas de lectura ----------------
+   Las notas son texto libre en r.notes. Se reconocen:
+   - Índices temáticos «Tema: páginas. Otro tema: 12-15.» → índice con las páginas a la derecha.
+   - Una línea suelta justo antes de una línea de índice → título de capítulo.
+   - Markdown básico: # títulos, listas con - o *, **negrita**, *cursiva*.
+   - En los archivos, «____ Título ____» separa las notas de varios libros. */
+const Notes = (() => {
+  const SEP = /^\s*_{3,}\s*(.*?)\s*_{3,}\s*$/;
+  const PAGES = String.raw`\d+(?:\s*[-–]\s*\d+)?(?:\s*,\s*\d+(?:\s*[-–]\s*\d+)?)*`;
+  const ENTRY = new RegExp(String.raw`\s*([^:]*?[^\s:])\s*:\s*(${PAGES})\s*\.?`, 'y');
+  const nfold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Una línea es de índice solo si entera se compone de entradas «tema: páginas»
+  function entries(line) {
+    const s = line.trim(), out = [];
+    let pos = 0;
+    while (pos < s.length) {
+      ENTRY.lastIndex = pos;
+      const m = ENTRY.exec(s);
+      if (!m) return null;
+      out.push({ topic: m[1], pages: m[2] });
+      pos = ENTRY.lastIndex;
+    }
+    return out.length ? out : null;
+  }
+  const fmtPages = p => p.replace(/\s*[-–]\s*/g, '–').replace(/\s*,\s*/g, ', ');
+  function inline(s) {
+    return esc(s)
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, '$1<i>$2</i>')
+      .replace(/`(.+?)`/g, '<code>$1</code>');
+  }
+
+  function parse(text) {
+    const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    const nextLine = i => { for (let j = i + 1; j < lines.length; j++) if (lines[j].trim()) return lines[j]; return ''; };
+    const blocks = [];
+    const last = () => blocks[blocks.length - 1];
+    lines.forEach((line, i) => {
+      const t = line.trim();
+      if (!t) { blocks.push({ type: 'gap' }); return; }
+      let m;
+      if ((m = t.match(SEP))) { blocks.push(m[1] ? { type: 'h', level: 1, text: m[1] } : { type: 'hr' }); return; }
+      if (/^(-{3,}|\*{3,})$/.test(t)) { blocks.push({ type: 'hr' }); return; }
+      if ((m = t.match(/^(#{1,4})\s+(.*)$/))) { blocks.push({ type: 'h', level: m[1].length, text: m[2].replace(/\s*#+$/, '') }); return; }
+      const ent = entries(t);
+      if (ent) {
+        const b = last();
+        if (b && b.type === 'idx') b.entries.push(...ent); else blocks.push({ type: 'idx', entries: ent });
+        return;
+      }
+      // Línea corta sin punto final seguida de un índice: título de capítulo
+      if (t.length <= 100 && !/[.;,:]$/.test(t) && entries(nextLine(i))) { blocks.push({ type: 'h', level: 3, text: t }); return; }
+      if ((m = t.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/))) {
+        const b = last();
+        if (b && b.type === 'ul') b.items.push(m[1]); else blocks.push({ type: 'ul', items: [m[1]] });
+        return;
+      }
+      const b = last();
+      if (b && b.type === 'p') b.lines.push(t); else blocks.push({ type: 'p', lines: [t] });
+    });
+    return blocks.filter(b => b.type !== 'gap');
+  }
+
+  function render(text) {
+    let html = '', count = 0, open = false;
+    const section = h => { if (open) html += '</div>'; html += `<div class="nsect" data-h="${esc(nfold(h))}">`; open = true; };
+    section('');
+    for (const b of parse(text)) {
+      if (b.type === 'h') { section(b.text); html += `<h4 class="nh nh${b.level}">${inline(b.text)}</h4>`; }
+      else if (b.type === 'hr') html += '<hr class="nhr">';
+      else if (b.type === 'idx') {
+        count += b.entries.length;
+        html += `<ul class="nidx${b.entries.length >= 8 ? ' cols' : ''}">` + b.entries.map(e =>
+          `<li data-s="${esc(nfold(e.topic + ' ' + e.pages))}"><span class="nt">${inline(e.topic)}</span><span class="nl" aria-hidden="true"></span><span class="np">${esc(fmtPages(e.pages))}</span></li>`).join('') + '</ul>';
+      } else if (b.type === 'ul') {
+        count += b.items.length;
+        html += '<ul class="nlist">' + b.items.map(it => `<li data-s="${esc(nfold(it))}">${inline(it)}</li>`).join('') + '</ul>';
+      } else if (b.type === 'p') {
+        count++;
+        html += `<p class="np-text" data-s="${esc(nfold(b.lines.join(' ')))}">${b.lines.map(inline).join('<br>')}</p>`;
+      }
+    }
+    if (open) html += '</div>';
+    return { html, count };
+  }
+
+  // Divide un archivo en bloques por libro. Sin separadores, todo el archivo es un bloque.
+  function split(text, fileName = '') {
+    const lines = String(text || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n');
+    const out = [];
+    let cur = { title: '', lines: [] };
+    for (const l of lines) {
+      const m = l.match(SEP);
+      if (m && m[1]) { out.push(cur); cur = { title: m[1], lines: [] }; } else cur.lines.push(l);
+    }
+    out.push(cur);
+    const base = String(fileName).replace(/\.[^.]+$/, '');
+    return out
+      .map(s => ({ title: s.title, text: s.lines.join('\n').replace(/^\s*\n/, '').replace(/\s+$/, '') }))
+      .filter(s => s.text.trim())
+      .map(s => {
+        if (!s.title) { const h = s.text.match(/^#\s+(.+)$/m); s.title = h ? h[1].trim() : ''; }
+        s.count = render(s.text).count;
+        s.file = fileName;
+        s.hint = base;
+        return s;
+      });
+  }
+
+  // Emparejar un bloque con un libro: palabras del título y, de pista, el nombre del archivo (autor o título)
+  const STOP = new Set('el la lo los las de del y e en a al un una unos unas o u por para con sin su sus que se the of and an to in on der die das und von le les des du et'.split(' '));
+  const toks = s => nfold(s).split(/[^a-z0-9]+/).filter(w => w && (w.length > 1 || /\d/.test(w)) && !STOP.has(w));
+  const ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6 };
+  // Tomo: palabra suelta I–VI o 1–9 («… Literatura I», «… el arte. 1. Desde …», «Tomo 2»)
+  const volOf = s => { const w = nfold(s).split(/[^a-z0-9]+/).find(w => /^(i{1,3}|iv|vi?|[1-9])$/.test(w)); return w ? (ROMAN[w] || +w) : null; };
+  function score(sec, r, authorsOf) {
+    const title = toks(r.title), tset = new Set(title);
+    const auth = new Set(toks(authorsOf(r)));
+    const hint = toks(String(sec.hint || '').replace(/^[0-9a-f]{8}-/i, ''));
+    let s = 0;
+    const a = toks(sec.title);
+    if (a.length && tset.size) {
+      const hit = a.filter(w => tset.has(w)).length;
+      s += 0.7 * hit / a.length + 0.3 * hit / tset.size;
+      const v1 = volOf(sec.title), v2 = volOf(r.title);
+      if (v1 && v2) s += v1 === v2 ? 0.15 : -0.3;
+    }
+    if (hint.length) {
+      const surname = hint.filter(w => w.length > 2).pop();
+      if (surname && auth.has(surname)) s += 0.5;
+      else if (!a.length) { const hit = hint.filter(w => tset.has(w)).length; s += 0.7 * hit / hint.length; }
+    }
+    return s;
+  }
+  function candidates(sec, records, authorsOf, n = 6) {
+    return records.map(r => ({ r, s: score(sec, r, authorsOf) })).filter(x => x.s >= 0.3).sort((a, b) => b.s - a.s).slice(0, n);
+  }
+  return { parse, render, split, entries, candidates, score, nfold };
+})();
+
+async function readTextFile(file) {
+  const buf = await file.arrayBuffer();
+  let t = new TextDecoder('utf-8').decode(buf);
+  if (t.includes('�')) { try { t = new TextDecoder('windows-1252').decode(buf); } catch (e) { /* */ } }
+  return t.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+}
+const isNotesFile = f => /\.(txt|md|markdown)$/i.test(f.name) || /^text\/(plain|markdown)/.test(f.type);
+function joinNotes(old, add) {
+  old = (old || '').replace(/\s+$/, '');
+  if (!old) return add;
+  if (old.includes(add.trim())) return old;
+  return old + '\n\n' + add;
+}
+
+/* Notas en la ficha */
+const notesUI = { id: null, filter: '', pending: null };
+function notesSectionHTML(r) {
+  const has = !!(r.notes || '').trim();
+  const doc = has ? Notes.render(r.notes) : null;
+  const p = notesUI.id === r.id ? notesUI.pending : null;
+  let pend = '';
+  if (p && p.sections && p.pick == null) {
+    pend = `<div class="notice npend">Este archivo tiene notas de ${p.sections.length} libros. ¿Cuáles son de este?
+      <div class="btn-row">${p.sections.map((s, i) => `<button class="btn sm ${i === p.best ? 'primary' : ''}" data-act="notes-pick" data-i="${i}">${esc(s.title || `Bloque ${i + 1}`)}</button>`).join('')}
+      <button class="btn ghost sm" data-act="notes-cancel">Cancelar</button></div></div>`;
+  } else if (p && p.chosen) {
+    pend = `<div class="notice npend">Este libro ya tiene notas. ¿Qué hago con las de <b>${esc(p.chosen.file || 'el archivo')}</b>?
+      <div class="btn-row"><button class="btn sm primary" data-act="notes-append">Añadir al final</button>
+      <button class="btn sm" data-act="notes-replace">Sustituir</button>
+      <button class="btn ghost sm" data-act="notes-cancel">Cancelar</button></div></div>`;
+  }
+  return `<section class="nsec" id="nsec">
+      <div class="nsec-head">
+        <h3>Notas</h3>
+        ${doc && doc.count >= 8 ? `<input class="input nfilter" id="nfilter" type="search" placeholder="Buscar en las notas" value="${esc(notesUI.filter)}" autocomplete="off" aria-label="Buscar en las notas">` : ''}
+        <div class="nsec-tools">
+          <button class="btn ghost sm" data-act="notes-write">${has ? 'Editar' : 'Escribir'}</button>
+          <label class="btn ghost sm" for="notes-file">Importar archivo</label>
+          <input type="file" id="notes-file" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden>
+        </div>
+      </div>
+      ${pend}
+      ${has ? `<div class="nbody" id="nbody">${doc.html}</div><p class="small" id="nnone" hidden>Nada coincide en las notas.</p>`
+        : `<p class="small nempty">Sin notas. Escríbelas o arrastra aquí un .txt o .md.</p>`}
+    </section>`;
+}
+function refreshNotes(r) {
+  const sec = $('#nsec');
+  if (!sec) return;
+  sec.outerHTML = notesSectionHTML(r);
+  applyNotesFilter();
+}
+function applyNotesFilter() {
+  const body = $('#nbody');
+  if (!body) return;
+  const words = Notes.nfold(notesUI.filter).split(/\s+/).filter(Boolean);
+  let any = false;
+  body.querySelectorAll('.nsect').forEach(sec => {
+    const items = [...sec.querySelectorAll('[data-s]')];
+    const head = words.length && words.every(w => sec.dataset.h.includes(w));
+    let vis = 0;
+    for (const el of items) {
+      const ok = !words.length || head || words.every(w => el.dataset.s.includes(w));
+      el.hidden = !ok;
+      if (ok) vis++;
+    }
+    sec.hidden = !!words.length && !vis && !head;
+    if (vis || head) any = true;
+  });
+  $('#nnone').hidden = !words.length || any;
+}
+async function startNotesImport(r, files) {
+  const fs = [...files].filter(isNotesFile);
+  if (!fs.length) { toast('Solo se pueden importar archivos .txt o .md.'); return; }
+  const sections = [];
+  for (const f of fs) sections.push(...Notes.split(await readTextFile(f), f.name));
+  if (!sections.length) { toast('El archivo está vacío.'); return; }
+  notesUI.id = r.id;
+  if (sections.length > 1) {
+    const sc = sections.map(s => Notes.score(s, r, authorsStr));
+    notesUI.pending = { sections, pick: null, best: sc.indexOf(Math.max(...sc)) };
+    refreshNotes(r);
+    return;
+  }
+  await chooseNotes(r, sections[0]);
+}
+async function chooseNotes(r, sec) {
+  const old = (r.notes || '').trim();
+  if (old && old.includes(sec.text.trim())) { notesUI.pending = null; refreshNotes(r); toast('Esas notas ya están en la ficha.'); return; }
+  if (old) { notesUI.pending = { chosen: sec }; refreshNotes(r); return; }
+  await setNotes(r, sec.text);
+}
+async function setNotes(r, text) {
+  r.notes = text;
+  notesUI.pending = null;
+  await save(r);
+  renderAll();
+  refreshNotes(r);
+  toast('Notas guardadas.');
+}
+async function onNotesAction(btn, r) {
+  const act = btn.dataset.act, p = notesUI.pending;
+  if (act === 'notes-write') {
+    openDetail(r, true);
+    const ta = $('textarea[name="notes"]');
+    if (ta) { ta.scrollIntoView({ block: 'center' }); ta.focus(); }
+    return;
+  }
+  if (act === 'notes-cancel') { notesUI.pending = null; refreshNotes(r); return; }
+  if (act === 'notes-pick' && p && p.sections) { await chooseNotes(r, p.sections[+btn.dataset.i]); return; }
+  if (act === 'notes-append' && p && p.chosen) { await setNotes(r, joinNotes(r.notes, p.chosen.text)); return; }
+  if (act === 'notes-replace' && p && p.chosen) { await setNotes(r, p.chosen.text); return; }
+}
+// Arrastrar archivos a la ficha: en lectura se importan; editando se añaden al cuadro de notas
+async function onDetailDrop(files) {
+  const box = $('#sheet [data-detail]');
+  if (!box) return;
+  const r = state.records.get(box.dataset.detail);
+  if (!r) return;
+  const ta = box.querySelector('textarea[name="notes"]');
+  if (ta) {
+    const fs = [...files].filter(isNotesFile);
+    if (!fs.length) { toast('Solo se pueden importar archivos .txt o .md.'); return; }
+    let add = '';
+    for (const f of fs) for (const s of Notes.split(await readTextFile(f), f.name)) add = joinNotes(add, s.text);
+    ta.value = joinNotes(ta.value, add);
+    toast('Añadido al cuadro de notas. Pulsa Guardar.');
+    return;
+  }
+  await startNotesImport(r, files);
+}
+
+/* Importar notas de varios libros (Datos) */
+let pendingNotes = null;
+async function previewNotesImport(files) {
+  const box = $('#notes-import-result');
+  const fs = [...files].filter(isNotesFile);
+  if (!fs.length) { box.innerHTML = `<div class="notice danger">Solo se pueden importar archivos .txt o .md.</div>`; return; }
+  const recs = libraryRecords();
+  const rows = [];
+  for (const f of fs) for (const s of Notes.split(await readTextFile(f), f.name)) {
+    const cands = Notes.candidates(s, recs, authorsStr);
+    rows.push({ sec: s, cands, id: cands[0] ? cands[0].r.id : '', mode: 'append' });
+  }
+  if (!rows.length) { box.innerHTML = `<div class="notice danger">Los archivos están vacíos.</div>`; return; }
+  pendingNotes = rows;
+  renderNotesImport();
+}
+function renderNotesImport() {
+  const box = $('#notes-import-result');
+  const rows = pendingNotes;
+  const n = rows.filter(x => x.id).length;
+  box.innerHTML = `<ul class="ni-list">${rows.map((x, i) => {
+    const r = x.id && state.records.get(x.id);
+    const opts = x.cands.map(c => `<option value="${c.r.id}" ${c.r.id === x.id ? 'selected' : ''}>${esc(c.r.title)}${authorsStr(c.r) ? ' — ' + esc(authorsStr(c.r)) : ''}</option>`).join('');
+    return `<li>
+      <div><div class="ni-t">${esc(x.sec.title || x.sec.hint || 'Sin título')}</div>
+        <div class="small">${esc(x.sec.file)} · ${x.sec.count} ${x.sec.count === 1 ? 'entrada' : 'entradas'}</div></div>
+      <select class="input" data-nibook="${i}" aria-label="Libro">${opts}<option value="" ${x.id ? '' : 'selected'}>${x.cands.length ? 'No importar' : 'Ningún libro coincide: no importar'}</option></select>
+      ${r && (r.notes || '').trim() ? `<select class="input" data-nimode="${i}" aria-label="Si ya tiene notas">
+        <option value="append" ${x.mode === 'append' ? 'selected' : ''}>Ya tiene notas: añadir al final</option>
+        <option value="replace" ${x.mode === 'replace' ? 'selected' : ''}>Ya tiene notas: sustituir</option></select>` : '<span></span>'}
+    </li>`;
+  }).join('')}</ul>
+  <p class="small" style="margin:10px 0 0">Si un libro no sale en la lista, importa sus notas desde su ficha con «Importar archivo».</p>
+  <div class="btn-row" style="margin-top:14px">
+    <button class="btn primary" id="ni-apply" ${n ? '' : 'disabled'}>Importar ${n} ${n === 1 ? 'bloque' : 'bloques'}</button>
+    <button class="btn ghost" id="ni-cancel">Cancelar</button></div>`;
+}
+async function applyNotesImport() {
+  const rows = (pendingNotes || []).filter(x => x.id);
+  const touched = new Set();
+  let same = 0;
+  for (const x of rows) {
+    const r = state.records.get(x.id);
+    if (!r) continue;
+    // Varios bloques al mismo libro: el primero decide si sustituye; los siguientes se añaden
+    const before = r.notes || '';
+    r.notes = x.mode === 'replace' && !touched.has(r.id) ? x.sec.text : joinNotes(r.notes, x.sec.text);
+    if (r.notes === before) { same++; continue; }
+    touched.add(r.id);
+  }
+  for (const id of touched) await save(state.records.get(id));
+  pendingNotes = null;
+  renderAll();
+  $('#notes-import-result').innerHTML = `<div class="notice ok"><b>Notas importadas en ${touched.size} ${touched.size === 1 ? 'libro' : 'libros'}.</b>${same ? ` ${same} ya estaban.` : ''}</div>`;
+}
+
 /* Ficha del libro */
 let detailTags = [];
 function openDetail(r, editing = false) {
   detailTags = [...(r.tags || [])];
+  if (notesUI.id !== r.id) {
+    // Al abrir desde una búsqueda que encuentra algo en las notas, filtrarlas por lo mismo
+    const q = state.libFilter.q.trim();
+    notesUI.id = r.id; notesUI.pending = null;
+    notesUI.filter = q && Core.fold(r.notes).includes(Core.fold(q)) && !Core.fold([r.title, authorsStr(r)].join(' ')).includes(Core.fold(q)) ? q : '';
+  }
   const dash = '<span class="none">—</span>';
   const fact = (label, value, cls = '') => `<div class="${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
   const tags = (r.tags || []).length
@@ -3702,7 +4081,6 @@ function openDetail(r, editing = false) {
           ${r.shelf ? fact('Estantería', esc(r.shelf)) : ''}
           ${r.lentTo ? fact('Prestado a', esc(r.lentTo)) : ''}
           ${fact('Etiquetas', tags, 'full')}
-          ${r.notes ? fact('Notas', `<span class="notes">${esc(r.notes)}</span>`, 'full') : ''}
         </dl>
         ${pending ? `<div class="notice" style="margin-top:18px">Hay datos por revisar en esta ficha. Pulsa <b>Editar</b> para verlos.</div>` : ''}
       </div>`;
@@ -3727,7 +4105,8 @@ function openDetail(r, editing = false) {
           <label class="field"><span>Prestado a</span><input class="input" name="lentTo" value="${esc(r.lentTo)}"></label>
           <label class="field"><span>Etiquetas</span><div class="tag-input" id="tag-input"></div></label>
         </div>
-        <label class="field"><span>Notas</span><textarea class="input" name="notes">${esc(r.notes)}</textarea></label>
+        <label class="field"><span>Notas</span><textarea class="input" name="notes" rows="12" spellcheck="true">${esc(r.notes)}</textarea>
+          <span class="small">Admite índices «Tema: páginas.», con el título del capítulo en la línea anterior, y Markdown básico (# títulos, - listas, **negrita**). Puedes arrastrar aquí un .txt o .md.</span></label>
         <div id="detail-msg">${pending ? `<div class="notice"><b>Revisar:</b><br>${Core.computeIssues(r).map(esc).join('<br>')}<br><span class="small">Corrige los datos o guarda la ficha para darlos por buenos.</span></div>` : ''}</div>
         <div class="btn-row">
           <button class="btn primary" data-act="detail-save">Guardar</button>
@@ -3753,8 +4132,10 @@ function openDetail(r, editing = false) {
         </div>
         ${editing ? form : view}
       </div>
+      ${editing ? '' : notesSectionHTML(r)}
     </div>`, 'wide');
   if (editing) renderTagInput();
+  else applyNotesFilter();
 }
 function renderTagInput() {
   const box = $('#tag-input');
@@ -3776,6 +4157,7 @@ async function onDetailAction(btn) {
   const val = n => (box.querySelector(`[name="${n}"]`).value || '').trim();
   const msg = (t, k = 'danger') => { $('#detail-msg').innerHTML = `<div class="notice ${k}">${esc(t)}</div>`; };
   const act = btn.dataset.act;
+  if (act.startsWith('notes-')) { await onNotesAction(btn, r); return; }
   if (act === 'detail-edit') { openDetail(r, true); return; }
   if (act === 'detail-cancel') { openDetail(r); return; }
   if (act === 'zoom-detail') { openLightbox(r); return; }
@@ -4354,7 +4736,28 @@ function bind() {
     if (btn.closest('[data-tagrow]')) { await onTagAction(btn); return; }
     if (btn.closest('[data-fixer]')) { await onFixerAction(e); return; }
   });
+  $('#modal').addEventListener('input', e => {
+    if (e.target.id === 'nfilter') { notesUI.filter = e.target.value; applyNotesFilter(); }
+  });
+  $('#modal').addEventListener('change', async e => {
+    if (e.target.id !== 'notes-file') return;
+    const fs = [...e.target.files]; e.target.value = '';
+    const box = e.target.closest('[data-detail]'); const r = box && state.records.get(box.dataset.detail);
+    if (r && fs.length) await startNotesImport(r, fs);
+  });
+  const hasFiles = e => [...(e.dataTransfer && e.dataTransfer.types || [])].includes('Files');
+  ['dragenter', 'dragover'].forEach(ev => $('#modal').addEventListener(ev, e => {
+    if (!hasFiles(e) || !$('#sheet [data-detail]')) return;
+    e.preventDefault(); $('#sheet').classList.add('dropping');
+  }));
+  $('#modal').addEventListener('dragleave', e => { if (!e.relatedTarget || !$('#sheet').contains(e.relatedTarget)) $('#sheet').classList.remove('dropping'); });
+  $('#modal').addEventListener('drop', async e => {
+    if (!hasFiles(e) || !$('#sheet [data-detail]')) return;
+    e.preventDefault(); $('#sheet').classList.remove('dropping');
+    await onDetailDrop(e.dataTransfer.files);
+  });
   $('#modal').addEventListener('keydown', e => {
+    if (e.key === 'Escape' && e.target.id === 'nfilter' && e.target.value) { e.stopPropagation(); e.target.value = ''; notesUI.filter = ''; applyNotesFilter(); return; }
     if (e.key === 'Escape') { closeModal(); return; }
     if (e.target.id === 'tag-new' && (e.key === 'Enter' || e.key === ',')) { e.preventDefault(); addTagsFromInput(); return; }
     if (e.target.id === 'tag-new' && e.key === 'Backspace' && !e.target.value && detailTags.length) { detailTags.pop(); renderTagInput(); return; }
@@ -4367,7 +4770,7 @@ function bind() {
       }
     }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden && !(e.target.id === 'nfilter')) closeModal(); });
 
   // Datos
   $('#export-btn').addEventListener('click', exportCSV);
@@ -4384,6 +4787,23 @@ function bind() {
   $('#import-input').addEventListener('change', async e => {
     const fl = e.target.files[0]; e.target.value = '';
     if (fl) { try { await importCSV(fl); } catch (err) { $('#import-result').innerHTML = `<div class="notice danger">Error al importar: ${esc(err.message)}</div>`; } }
+  });
+  $('#notes-import-input').addEventListener('change', async e => {
+    const fs = [...e.target.files]; e.target.value = '';
+    if (fs.length) { try { await previewNotesImport(fs); } catch (err) { $('#notes-import-result').innerHTML = `<div class="notice danger">Error al leer: ${esc(err.message)}</div>`; } }
+  });
+  const nip = $('#notes-import-panel');
+  ['dragenter', 'dragover'].forEach(ev => nip.addEventListener(ev, e => { e.preventDefault(); nip.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => nip.addEventListener(ev, e => { e.preventDefault(); nip.classList.remove('over'); }));
+  nip.addEventListener('drop', e => { const fs = [...(e.dataTransfer.files || [])]; if (fs.length) previewNotesImport(fs); });
+  $('#notes-import-result').addEventListener('change', e => {
+    const b = e.target.closest('[data-nibook]'), m = e.target.closest('[data-nimode]');
+    if (b) { pendingNotes[+b.dataset.nibook].id = b.value; renderNotesImport(); }
+    if (m) pendingNotes[+m.dataset.nimode].mode = m.value;
+  });
+  $('#notes-import-result').addEventListener('click', async e => {
+    if (e.target.id === 'ni-apply') { const done = busy(e.target, 'Importando…'); await applyNotesImport(); done(); }
+    if (e.target.id === 'ni-cancel') { pendingNotes = null; $('#notes-import-result').innerHTML = ''; }
   });
   $('#api-test').addEventListener('click', testGoogleKey);
   $('#api-save').addEventListener('click', () => { meta.apiKey = $('#api-key').value.trim(); saveMeta(); toast(meta.apiKey ? 'Clave guardada en este navegador.' : 'Clave borrada: Google Books se consultará sin clave.'); });

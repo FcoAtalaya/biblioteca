@@ -1,11 +1,16 @@
 /* GET  /api/biblioteca?desde=N  → lo que ha cambiado después de la revisión N (0 = todo)
    POST /api/biblioteca          → { records, deleted, aliases }: gana la versión más reciente de cada libro
    El JSON lo trocea la propia base de datos: el servidor no lo interpreta. */
+import { quizaCopiar } from './copia.js';
 const MAX = 1500000;
 const cab = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 const err = (status, error) => new Response(JSON.stringify({ error }), { status, headers: cab });
 
-export async function onRequestGet({ request, env, data }) {
+/* La copia en Drive va aparte: ni retrasa la respuesta ni la estropea si falla */
+const copia = (env, waitUntil) => waitUntil(quizaCopiar(env).catch(e => console.error(e)));
+
+export async function onRequestGet({ request, env, data, waitUntil }) {
+  copia(env, waitUntil);
   const desde = Number(new URL(request.url).searchParams.get('desde') || 0);
   if (!Number.isSafeInteger(desde) || desde < 0) return err(400, 'Revisión no válida.');
   const actual = await env.DB.prepare('SELECT rev FROM estado').first('rev');
@@ -23,7 +28,7 @@ export async function onRequestGet({ request, env, data }) {
     `"aliases":${alias.results[0] ? alias.results[0].valor : '{}'}}`, { headers: cab });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const t = await request.text();
   if (t.length > MAX) return err(413, 'Demasiados datos en un solo envío.');
   const ok = await env.DB.prepare(`SELECT CASE WHEN json_valid(?1) THEN
@@ -50,5 +55,6 @@ export async function onRequestPost({ request, env }) {
       ON CONFLICT (clave) DO UPDATE SET valor = json_patch(ajustes.valor, excluded.valor), rev = excluded.rev`).bind(t),
     env.DB.prepare('SELECT rev FROM estado'),
   ]);
+  copia(env, waitUntil);
   return new Response(`{"rev":${r[5].results[0].rev}}`, { headers: cab });
 }

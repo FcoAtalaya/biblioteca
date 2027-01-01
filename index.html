@@ -5103,6 +5103,7 @@ const Drive = (() => {
         st.lastSync = Date.now();
         st.dirty = !!(Object.keys(st.pend).length || Object.keys(st.delPend).length);
         persist(); setStatus('ok');
+        if (!copia) { verCopia(); loadGIS().catch(() => {}); }
         if (n) { renderAll(); toast(`${n} cambio${n === 1 ? '' : 's'} de la nube.`); }
         return;
       }
@@ -5161,6 +5162,35 @@ const Drive = (() => {
     const nuevos = [...state.records.keys()].filter(k => !antes.has(k)).length;
     toast(`${nuevos} libros nuevos; ${res.changed - nuevos < 0 ? 0 : res.changed - nuevos} actualizados.`, 5000);
     await sync();
+  }
+  /* ---------- copia de seguridad en Drive (la hace el servidor) ---------- */
+  let copia = null, copiaMsg = '';
+  async function verCopia(body) {
+    try {
+      copia = await nube(body ? 'POST' : 'GET', '/api/copia', body && JSON.stringify(body)); copiaMsg = '';
+      if (copia.error && !body) toast('Copia en Drive: ' + copia.error, 7000);
+    } catch (e) { copiaMsg = body ? e.message || String(e) : ''; }
+    render();
+  }
+  function activarCopia() {
+    const fallo = m => { copiaMsg = m; render(); };
+    google.accounts.oauth2.initCodeClient({
+      client_id: CLIENT_ID, scope: SCOPE, ux_mode: 'popup', login_hint: st.email || undefined,
+      callback: resp => resp && resp.code ? verCopia({ accion: 'activar', code: resp.code }) : fallo('Google no ha dado el permiso.'),
+      error_callback: () => fallo('Se cerró la ventana de Google o el navegador la bloqueó.'),
+    }).requestCode();
+  }
+  function copiaHTML() {
+    if (!copia) return '';
+    const estado = copiaMsg || copia.error;
+    return `<div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--rule)">
+      <h3 style="font-size:15px;font-weight:500;margin:0 0 6px">Copia de seguridad en Google Drive</h3>
+      <p class="small" style="margin:0 0 12px">${!copia.lista ? 'Falta guardar el secreto de Google en Cloudflare.'
+        : copia.activa ? `Activada. Última copia: ${when(copia.hecha)}. Se hace sola cuando hay cambios, como mucho una vez por hora, en la carpeta «Noesis-lib copias». Hay un archivo por día y se conservan los 30 últimos. Si se perdiera la biblioteca, se recupera con «Cargar biblioteca.json»; no sirve para deshacer cambios, porque al cargar gana lo más reciente.`
+        : 'Guarda sola una copia en tu Drive cuando haya cambios. Solo hay que dar permiso una vez.'}</p>
+      ${estado ? `<p class="small" role="alert" style="color:var(--danger);margin:0 0 12px">${esc(estado)}</p>` : ''}
+      ${copia.lista ? `<div class="btn-row">${!copia.activa || copia.error ? '<button class="btn" data-drive="copia-on">Activar copias</button>' : ''}${copia.activa ? '<button class="btn" data-drive="copia-ya">Copiar ahora</button><button class="btn ghost" data-drive="copia-off" data-confirm="Pulsa otra vez para desactivarlas">Desactivar</button>' : ''}</div>` : ''}
+    </div>`;
   }
   /* Ventana de entrada. Sin nada descargado ocupa toda la pantalla; si solo ha caducado la sesión se puede cerrar y seguir trabajando */
   function login() {
@@ -5250,7 +5280,7 @@ const Drive = (() => {
         <input type="file" id="json-input" accept=".json,application/json" hidden>
         <button class="btn ghost" data-drive="logout">Cerrar sesión</button>
         <button class="btn ghost" data-drive="logout-all" data-confirm="Pulsa otra vez para cerrarlas todas">Cerrar en todos los dispositivos</button>
-      </div>`;
+      </div>${copiaHTML()}`;
       return;
     }
     if (!supported) {
@@ -5283,6 +5313,9 @@ const Drive = (() => {
     const act = b.id === 'drive-pill' ? 'sync' : b.dataset.drive;
     if (act === 'connect') connect();
     else if (act === 'sync') { if (tokenValid()) sync(); else connect(); }
+    else if (act === 'copia-on') loadGIS().then(activarCopia).catch(x => toast(x.message || String(x)));
+    else if (act === 'copia-ya') { b.disabled = true; b.textContent = 'Copiando…'; verCopia({ accion: 'ahora' }).then(() => { if (!copiaMsg && !copia.error) toast('Copia guardada en Drive.'); }); }
+    else if (act === 'copia-off') { if (arm(b)) verCopia({ accion: 'quitar' }); }
     else if (act === 'logout') logout(false);
     else if (act === 'logout-all') { if (arm(b)) logout(true); }
     else if (act === 'disconnect') { if (!arm(b)) return; disconnect(); toast('Desconectado. La biblioteca sigue en este dispositivo y la copia de Drive no se ha tocado.'); }
@@ -5291,7 +5324,7 @@ const Drive = (() => {
     document.addEventListener('click', onClick);
     if (CLOUD) {
       document.getElementById('sync-title').textContent = 'Tu biblioteca en la nube';
-      document.getElementById('sync-lede').textContent = 'Se guarda en tu cuenta de Cloudflare y se mantiene igual en todos los dispositivos donde entres con tu cuenta de Google. No usa Google Drive.';
+      document.getElementById('sync-lede').textContent = 'Se guarda en tu cuenta de Cloudflare y se mantiene igual en todos los dispositivos donde entres con tu cuenta de Google.';
       document.getElementById('sync-note').innerHTML = 'También se guarda una copia en este dispositivo: puedes seguir trabajando si caduca la sesión o te quedas sin conexión, y los cambios se suben después. «Cerrar sesión» borra esa copia, no lo que hay en la nube. <b>Cargar biblioteca.json</b> trae los libros desde el archivo que la versión anterior guarda en la carpeta Biblioteca de tu Drive.';
       document.getElementById('wipe-note').textContent = 'Aquí hay una copia de tu biblioteca para trabajar sin conexión. «Vaciar este dispositivo» la borra y la vuelve a descargar: no toca lo que hay en la nube.';
       document.getElementById('wipe-btn').textContent = 'Vaciar este dispositivo';

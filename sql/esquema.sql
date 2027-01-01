@@ -20,3 +20,5 @@ CREATE VIEW IF NOT EXISTS v_libros AS SELECT id,
 CREATE VIEW IF NOT EXISTS v_autores AS SELECT a.value AS autor, l.id AS libro_id, l.datos ->> '$.title' AS titulo
   FROM libros l, json_each(l.datos, '$.authors') a;
 CREATE TABLE IF NOT EXISTS sesiones (huella TEXT PRIMARY KEY, correo TEXT NOT NULL, creada INTEGER NOT NULL, caduca INTEGER NOT NULL, equipo TEXT) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS copia (uno INTEGER PRIMARY KEY CHECK (uno = 1), permiso TEXT, correo TEXT, rev INTEGER NOT NULL DEFAULT -1, hecha INTEGER, intento INTEGER NOT NULL DEFAULT 0, error TEXT);
+INSERT OR IGNORE INTO copia (uno) VALUES (1);

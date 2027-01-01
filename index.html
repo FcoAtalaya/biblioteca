@@ -603,10 +603,10 @@ section.view > #books{margin-top:24px}
     <h1 class="page-title">Datos</h1>
     <div class="panel" id="drive-panel">
       <div class="eyebrow">Sincronización</div>
-      <h2>Google Drive</h2>
-      <p class="lede">Guarda la biblioteca en tu Google Drive y la mantiene igual en todos tus dispositivos: conéctalo en cada uno con la misma cuenta. La app solo puede ver los archivos que crea ella misma, nunca el resto de tu Drive.</p>
+      <h2 id="sync-title">Google Drive</h2>
+      <p class="lede" id="sync-lede">Guarda la biblioteca en tu Google Drive y la mantiene igual en todos tus dispositivos: conéctalo en cada uno con la misma cuenta. La app solo puede ver los archivos que crea ella misma, nunca el resto de tu Drive.</p>
       <div id="drive-info" style="margin-top:16px"></div>
-      <p class="small" style="margin-top:14px">En la carpeta <b>Biblioteca</b> de tu Drive hay dos archivos: <b>biblioteca.json</b>, que es el que usa la app para sincronizar (no lo edites), y <b>biblioteca.csv</b>, una copia para abrir en Excel que se actualiza sola. Lo que cambies en esa copia no vuelve a la app: para eso, descárgala, corrígela y usa «Aplicar correcciones desde CSV». La sesión de Google dura una hora; después, un toque en «Toca para sincronizar» la renueva. Lo que cambies mientras tanto se guarda aquí y se sube al reconectar.</p>
+      <p class="small" id="sync-note" style="margin-top:14px">En la carpeta <b>Biblioteca</b> de tu Drive hay dos archivos: <b>biblioteca.json</b>, que es el que usa la app para sincronizar (no lo edites), y <b>biblioteca.csv</b>, una copia para abrir en Excel que se actualiza sola. Lo que cambies en esa copia no vuelve a la app: para eso, descárgala, corrígela y usa «Aplicar correcciones desde CSV». La sesión de Google dura una hora; después, un toque en «Toca para sincronizar» la renueva. Lo que cambies mientras tanto se guarda aquí y se sube al reconectar.</p>
     </div>
     <div class="panel">
       <div class="eyebrow">Exportar</div>
@@ -674,7 +674,7 @@ section.view > #books{margin-top:24px}
       <div class="eyebrow">Almacenamiento</div>
       <h2>Datos en este navegador</h2>
       <dl class="kv" id="storage-info"></dl>
-      <p class="small" style="margin-top:12px">Los datos se guardan en este navegador y este dispositivo. Para tenerlos también en otros, conecta Google Drive. «Borrar todo» solo borra lo de este navegador: si Drive está conectado, lo desconecta y no toca la copia de Drive.</p>
+      <p class="small" id="wipe-note" style="margin-top:12px">Los datos se guardan en este navegador y este dispositivo. Para tenerlos también en otros, conecta Google Drive. «Borrar todo» solo borra lo de este navegador: si Drive está conectado, lo desconecta y no toca la copia de Drive.</p>
       <div class="btn-row" style="margin-top:16px">
         <button class="btn danger" id="wipe-btn">Borrar todo</button>
       </div>
@@ -4527,8 +4527,9 @@ async function importCSV(file) {
   for (const inc of records) {
     const target = (inc.id && byId.get(inc.id)) || byKey.get(Core.mergeKey(inc));
     if (target) {
-      const m = Core.mergeInto(target, inc);
+      const m = Core.mergeInto(target, inc), antes = JSON.stringify(target);
       Object.assign(target, m);
+      if (JSON.stringify(target) !== antes) target.updatedAt = Date.now();
       toSave.push(target); merged++;
     } else {
       const rec = newRecord({ ...inc, id: inc.id || uid(), method: 'csv' });
@@ -4812,6 +4813,12 @@ function bind() {
     if (!btn.dataset.confirm) btn.dataset.confirm = 'Pulsa otra vez para borrarlo todo';
     if (!arm(btn)) return;
     if (state.running) { toast('Detén el proceso antes de borrar.'); return; }
+    if (Drive.cloud) {
+      if (Drive.state.dirty || Drive.status.kind !== 'ok') { toast('Hay cambios sin subir o no hay conexión: sincroniza antes de vaciar este dispositivo.', 6000); return; }
+      await DB.clear(); state.records.clear(); meta = { apiKey: meta.apiKey }; saveMeta(); Drive.reset();
+      renderAll(); renderStorage(); toast('Vaciado. Se vuelve a descargar de tu biblioteca en la nube.', 5000);
+      return;
+    }
     const wasDrive = Drive.state.connected;
     if (wasDrive) Drive.disconnect();
     await DB.clear();
@@ -4828,7 +4835,10 @@ function bind() {
    Permiso drive.file: la app solo ve los archivos que ha creado ella.
    Cada libro lleva updatedAt; al combinar gana la versión más reciente de cada libro.
    Los borrados se apuntan (id → fecha) para que se propaguen. */
+/* En noesis-lib.pages.dev no interviene Drive: se entra con la cuenta de Google (/api/entrar) y los libros
+   se sincronizan con /api/biblioteca (base de datos D1). Se aprovecha la misma forma de combinar. */
 const Drive = (() => {
+  const CLOUD = /(^|\.)noesis-lib\.pages\.dev$|^localhost$/.test(location.hostname);
   const CLIENT_ID = '871914354431-oi35nl5sn8juh64pi2o4ng18bro7ao9a.apps.googleusercontent.com';
   const SCOPE = 'https://www.googleapis.com/auth/drive.file';
   const KEY = 'biblioteca.drive.v1', TOKEN_KEY = 'biblioteca.drive.token';
@@ -4840,8 +4850,11 @@ const Drive = (() => {
   const supported = /^https?:$/.test(location.protocol);
 
   let st = load();
+  if (CLOUD) { st.connected = true; st.pend = st.pend || {}; st.delPend = st.delPend || {}; }
+  let sesion = true, repaso = true;   // repaso: la primera vez que se abre la página se compara todo con la nube
+  const baseDB = { putMany: DB.putMany };   // sin avisar a la sincronización
   let token = null, tokenExp = 0, tokenClient = null, gisP = null;
-  let running = null, again = false, timer = null, changeSeq = 0, applying = false;
+  let running = null, again = false, timer = null, changeSeq = 0;
   let status = { kind: st.connected ? 'idle' : 'off', msg: '' };
   try { const t = JSON.parse(sessionStorage.getItem(TOKEN_KEY)); if (t && t.exp > Date.now()) { token = t.token; tokenExp = t.exp; } } catch (e) { /* */ }
 
@@ -4849,7 +4862,7 @@ const Drive = (() => {
     try { return Object.assign({ deleted: {} }, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { return { deleted: {} }; }
   }
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* */ } }
-  const tokenValid = () => !!token && Date.now() < tokenExp;
+  const tokenValid = () => CLOUD ? sesion : !!token && Date.now() < tokenExp;
   const ts = r => (r && (r.updatedAt || r.addedAt)) || 0;
   const stripLocal = r => { const o = { ...r }; LOCAL_ONLY.forEach(k => delete o[k]); return o; };
   const withLocal = (r, local) => { const o = stripLocal(r); if (local) LOCAL_ONLY.forEach(k => { if (local[k]) o[k] = local[k]; }); return o; };
@@ -5013,12 +5026,9 @@ const Drive = (() => {
     if (Object.keys(aliasMap).some(k => ra[k] !== aliasMap[k])) needUpload = true;
 
     st.deleted = del;
-    applying = true;
-    try {
-      for (const id of toDel) { state.records.delete(id); await DB.del(id); }
-      for (const r of toPut) state.records.set(r.id, r);
-      if (toPut.length) await DB.putMany(toPut);
-    } finally { applying = false; }
+    for (const id of toDel) { state.records.delete(id); await DB.del(id); }
+    for (const r of toPut) state.records.set(r.id, r);
+    if (toPut.length) await baseDB.putMany(toPut);
     return { changed: toPut.length + toDel.length, needUpload };
   }
 
@@ -5031,6 +5041,55 @@ const Drive = (() => {
     });
     return running;
   }
+  /* ---------- nube (Cloudflare) ---------- */
+  async function nube(method, url, body) {
+    let r;
+    try { r = await fetch(url, { method, body, cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : {} }); }
+    catch (e) { throw new Error('Sin conexión. Los cambios están guardados aquí y se subirán después.'); }
+    if (r.status === 401 && url !== '/api/entrar') { sesion = false; throw new AuthError('Sesión caducada.'); }
+    let j = null; try { j = await r.json(); } catch (e) { /* */ }
+    if (!r.ok || !j) throw new Error(j && j.error || `El servidor respondió ${r.status}.`);
+    return j;
+  }
+  const anotar = ids => { for (const id of ids) st.pend[id] = (st.pend[id] || 0) + 1; };
+  async function syncCloud() {
+    const j = await nube('GET', '/api/biblioteca?desde=' + (repaso ? 0 : st.rev || 0));
+    st.email = j.correo || st.email;
+    let changed = 0;
+    if (!j.igual) {
+      const res = await merge(j, !st.synced);
+      changed = res.changed;
+      if (j.completo) {   // lo que aquí es más nuevo o no está en la nube
+        const rem = new Map(j.records.map(r => [r.id, r]));
+        anotar([...state.records.values()].filter(L => syncable(L) && !(rem.has(L.id) && ts(rem.get(L.id)) >= ts(L))).map(L => L.id));
+      }
+      if (Object.keys(aliasMap).some(k => j.aliases[k] !== aliasMap[k])) st.aliasPend = true;
+    } else if (!st.synced) anotar([...state.records.values()].filter(syncable).map(r => r.id));   // nube recién creada
+    st.rev = j.rev; st.synced = true; repaso = false; persist();
+    // Subida por tandas; lo que cambie mientras tanto queda pendiente
+    const foto = Object.entries(st.pend), borr = { ...st.delPend };
+    const aliases = st.aliasPend || JSON.stringify(aliasMap) !== st.aliasVisto ? aliasMap : undefined, aliasTxt = JSON.stringify(aliasMap);
+    const tandas = []; let cur = [], tam = 0;
+    for (const [id, n] of foto) {
+      const L = state.records.get(id);
+      if (L && !syncable(L)) continue;
+      const txt = L ? JSON.stringify(stripLocal(L)) : '';
+      if (cur.length && tam + txt.length > 300000) { tandas.push(cur); cur = []; tam = 0; }
+      cur.push({ id, n, txt }); tam += txt.length;
+    }
+    if (cur.length) tandas.push(cur);
+    const hayExtra = Object.keys(borr).length || (aliases && Object.keys(aliases).length);
+    if (!tandas.length && hayExtra) tandas.push([]);
+    for (let i = 0; i < tandas.length; i++) {
+      const extra = i === 0 ? `,"deleted":${JSON.stringify(borr)}${aliases ? ',"aliases":' + aliasTxt : ''}` : '';
+      const r = await nube('POST', '/api/biblioteca', `{"records":[${tandas[i].map(x => x.txt).filter(Boolean).join(',')}]${extra}}`);
+      for (const x of tandas[i]) if (st.pend[x.id] === x.n) delete st.pend[x.id];
+      if (i === 0) { for (const k of Object.keys(borr)) if (st.delPend[k] === borr[k]) delete st.delPend[k]; st.aliasPend = false; st.aliasVisto = aliasTxt; }
+      if (r.rev === st.rev + 1) st.rev = r.rev; else again = true;   // otro dispositivo ha escrito entre medias: se baja en la siguiente vuelta
+      persist();
+    }
+    return changed;
+  }
   async function doSync() {
     if (!st.connected) return;
     if (!tokenValid()) { setStatus('auth'); return; }
@@ -5039,6 +5098,14 @@ const Drive = (() => {
     setStatus('syncing');
     const seq = changeSeq;
     try {
+      if (CLOUD) {
+        const n = await syncCloud();
+        st.lastSync = Date.now();
+        st.dirty = !!(Object.keys(st.pend).length || Object.keys(st.delPend).length);
+        persist(); setStatus('ok');
+        if (n) { renderAll(); toast(`${n} cambio${n === 1 ? '' : 's'} de la nube.`); }
+        return;
+      }
       await ensureFolder();
       const m = await jsonMeta();
       let needUpload = !!st.dirty || !m, changed = 0;
@@ -5065,7 +5132,7 @@ const Drive = (() => {
       if (changed) { renderAll(); toast(`Drive: ${changed} cambio${changed === 1 ? '' : 's'} de otro dispositivo.`); }
     } catch (e) {
       persist();
-      if (e instanceof AuthError) setStatus('auth');
+      if (e instanceof AuthError) { setStatus('auth'); if (CLOUD && !st.synced) login(); }
       else { setStatus('error', e.message || String(e)); schedule(60000); }
     }
   }
@@ -5073,16 +5140,66 @@ const Drive = (() => {
 
   /* ---------- avisos desde el resto de la app ---------- */
   function noteChanged() {
-    if (applying) return;
     changeSeq++;
     if (!st.connected) return;
     if (!st.dirty) { st.dirty = true; persist(); }
     if (tokenValid()) schedule(3000); else setStatus('auth');
   }
-  function noteDeleted(id) { st.deleted[id] = Date.now(); persist(); noteChanged(); }
+  function noteDeleted(id) { st.deleted[id] = Date.now(); if (CLOUD) { st.delPend[id] = st.deleted[id]; delete st.pend[id]; } persist(); noteChanged(); }
 
   /* ---------- acciones ---------- */
+  /* Carga un biblioteca.json de Drive: conserva todos los campos, también los que no van en el CSV */
+  async function importJSON(file) {
+    let j; try { j = JSON.parse(await file.text()); } catch (e) { toast('Ese archivo no es un biblioteca.json válido.'); return; }
+    if (!j || j.app !== 'biblioteca' || !Array.isArray(j.records) || j.format > 1) { toast('Ese archivo no es un biblioteca.json de esta app.'); return; }
+    await sync();   // primero lo que ya hubiera en la nube
+    const antes = new Set(state.records.keys());
+    const res = await merge(j, true);
+    anotar(j.records.filter(r => r && state.records.has(r.id)).map(r => r.id));
+    Object.assign(st.delPend, Object.fromEntries(Object.entries(st.deleted).filter(([, v]) => Number.isInteger(v))));
+    st.dirty = true; persist(); renderAll(); renderStorage();
+    const nuevos = [...state.records.keys()].filter(k => !antes.has(k)).length;
+    toast(`${nuevos} libros nuevos; ${res.changed - nuevos < 0 ? 0 : res.changed - nuevos} actualizados.`, 5000);
+    await sync();
+  }
+  /* Ventana de entrada. Sin nada descargado ocupa toda la pantalla; si solo ha caducado la sesión se puede cerrar y seguir trabajando */
+  function login() {
+    let w = document.getElementById('entrar');
+    if (!w) { w = document.createElement('div'); w.id = 'entrar'; document.body.appendChild(w); }
+    const fija = !st.synced;
+    w.style.cssText = 'position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:' + (fija ? 'var(--paper,#fff)' : 'rgba(20,18,15,.35)');
+    w.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="entrar-t" style="background:var(--paper,#fff);border-radius:16px;padding:32px;max-width:360px;width:100%;text-align:center">
+      <h2 id="entrar-t" style="font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;margin:0 0 8px">Noesis-lib</h2>
+      <p class="small" style="margin:0 0 20px">${fija ? 'Entra con tu cuenta de Google para ver la biblioteca.' : 'La sesión ha caducado. Tus cambios están guardados en este dispositivo.'}</p>
+      <div id="entrar-g" style="display:flex;justify-content:center;min-height:44px"></div>
+      <p class="small" id="entrar-e" role="alert" style="color:var(--danger);margin:14px 0 0"></p>
+      ${fija ? '' : '<button class="btn ghost sm" type="button" id="entrar-x" style="margin-top:12px">Ahora no</button>'}</div>`;
+    const error = m => { const e = document.getElementById('entrar-e'); if (e) e.textContent = m; };
+    const x = document.getElementById('entrar-x'); if (x) x.onclick = () => w.remove();
+    loadGIS().then(() => {
+      google.accounts.id.initialize({ client_id: CLIENT_ID, ux_mode: 'popup', callback: async resp => {
+        error('');
+        try {
+          const j = await nube('POST', '/api/entrar', JSON.stringify({ credential: resp.credential }));
+          st.email = j.correo; persist(); sesion = true; w.remove(); sync();
+        } catch (e) { error(e.message || String(e)); }
+      } });
+      google.accounts.id.renderButton(document.getElementById('entrar-g'), { theme: 'outline', size: 'large', text: 'continue_with', locale: 'es' });
+    }).catch(e => error(e.message || String(e)));
+  }
+  /* Cerrar sesión borra la copia de este dispositivo: sin sesión, nadie debería poder abrirla aquí */
+  async function logout(todas) {
+    await sync();
+    if (!sesion || st.dirty || status.kind !== 'ok') { toast('No se ha cerrado: hay cambios sin subir o no hay conexión.', 6000); return; }
+    clearTimeout(timer);
+    try { await nube('POST', '/api/salir', JSON.stringify({ todas })); } catch (e) { toast(e.message || String(e), 6000); return; }
+    await DB.clear(); localStorage.removeItem(KEY); localStorage.removeItem(ALIAS_KEY);
+    location.reload();
+  }
+  /* Vuelve a empezar en este dispositivo y baja todo de la nube */
+  function reset() { clearTimeout(timer); st = { deleted: {}, connected: true, pend: {}, delPend: {}, email: st.email }; persist(); schedule(50); }
   async function connect() {
+    if (CLOUD) { login(); return; }
     if (!supported) { toast('Google Drive solo funciona desde la web publicada, no desde un archivo abierto en el disco.'); return; }
     setStatus('connecting');
     try {
@@ -5114,13 +5231,28 @@ const Drive = (() => {
       pill.hidden = !st.connected;
       pill.className = 'drive-pill' + (k === 'auth' || k === 'error' ? ' attn' : '');
       pill.textContent = k === 'syncing' || k === 'connecting' ? 'Sincronizando…'
-        : k === 'auth' ? (st.dirty ? 'Toca para guardar en Drive' : 'Toca para sincronizar')
-        : k === 'error' ? 'Error de Drive · reintentar'
-        : st.dirty ? 'Cambios sin subir' : 'Drive al día';
+        : k === 'auth' ? (CLOUD ? 'Toca para volver a entrar' : st.dirty ? 'Toca para guardar en Drive' : 'Toca para sincronizar')
+        : k === 'error' ? (CLOUD ? 'Sin sincronizar · reintentar' : 'Error de Drive · reintentar')
+        : st.dirty ? 'Cambios sin subir' : CLOUD ? 'Al día' : 'Drive al día';
       pill.title = k === 'error' ? status.msg : st.lastSync ? 'Última sincronización: ' + when(st.lastSync) : '';
     }
     const box = document.getElementById('drive-info');
     if (!box) return;
+    if (CLOUD) {
+      const n = Object.keys(st.pend).length + Object.keys(st.delPend).length, k = status.kind;
+      const estado = k === 'syncing' ? 'Sincronizando…' : k === 'auth' ? 'Sesión caducada' + (st.dirty ? ' (los cambios están guardados aquí)' : '')
+        : k === 'error' ? `<span style="color:var(--danger)">${esc(status.msg)}</span>` : st.dirty ? `Cambios pendientes de subir${n ? ': ' + n : ''}` : 'Al día';
+      box.innerHTML = `
+      <dl class="kv"><dt>Cuenta</dt><dd>${esc(st.email || '—')}</dd><dt>Estado</dt><dd>${estado}</dd><dt>Última vez</dt><dd>${when(st.lastSync)}</dd></dl>
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn primary" data-drive="sync" ${k === 'syncing' ? 'disabled' : ''}>${k === 'auth' ? 'Volver a entrar' : 'Sincronizar ahora'}</button>
+        <label class="btn" for="json-input">Cargar biblioteca.json</label>
+        <input type="file" id="json-input" accept=".json,application/json" hidden>
+        <button class="btn ghost" data-drive="logout">Cerrar sesión</button>
+        <button class="btn ghost" data-drive="logout-all" data-confirm="Pulsa otra vez para cerrarlas todas">Cerrar en todos los dispositivos</button>
+      </div>`;
+      return;
+    }
     if (!supported) {
       box.innerHTML = `<div class="notice">Solo funciona desde la web publicada. Abierta como archivo del disco, Google no permite iniciar sesión.</div>`;
       return;
@@ -5151,13 +5283,25 @@ const Drive = (() => {
     const act = b.id === 'drive-pill' ? 'sync' : b.dataset.drive;
     if (act === 'connect') connect();
     else if (act === 'sync') { if (tokenValid()) sync(); else connect(); }
+    else if (act === 'logout') logout(false);
+    else if (act === 'logout-all') { if (arm(b)) logout(true); }
     else if (act === 'disconnect') { if (!arm(b)) return; disconnect(); toast('Desconectado. La biblioteca sigue en este dispositivo y la copia de Drive no se ha tocado.'); }
   }
   function start() {
     document.addEventListener('click', onClick);
+    if (CLOUD) {
+      document.getElementById('sync-title').textContent = 'Tu biblioteca en la nube';
+      document.getElementById('sync-lede').textContent = 'Se guarda en tu cuenta de Cloudflare y se mantiene igual en todos los dispositivos donde entres con tu cuenta de Google. No usa Google Drive.';
+      document.getElementById('sync-note').innerHTML = 'También se guarda una copia en este dispositivo: puedes seguir trabajando si caduca la sesión o te quedas sin conexión, y los cambios se suben después. «Cerrar sesión» borra esa copia, no lo que hay en la nube. <b>Cargar biblioteca.json</b> trae los libros desde el archivo que la versión anterior guarda en la carpeta Biblioteca de tu Drive.';
+      document.getElementById('wipe-note').textContent = 'Aquí hay una copia de tu biblioteca para trabajar sin conexión. «Vaciar este dispositivo» la borra y la vuelve a descargar: no toca lo que hay en la nube.';
+      document.getElementById('wipe-btn').textContent = 'Vaciar este dispositivo';
+      document.getElementById('wipe-btn').dataset.confirm = 'Pulsa otra vez para vaciarlo';
+      document.addEventListener('change', e => { if (e.target.id === 'json-input' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; importJSON(f).catch(x => toast(x.message || String(x), 6000)); } });
+      window.addEventListener('online', () => { if (tokenValid()) sync(); });
+    }
     render();
     if (!supported) return;
-    if (st.connected) loadGIS().catch(() => {});   // precargado: la ventana de Google tiene que abrirse en el mismo toque
+    if (st.connected && !CLOUD) loadGIS().catch(() => {});   // precargado: la ventana de Google tiene que abrirse en el mismo toque
     if (st.connected) { if (tokenValid()) sync(); else setStatus('auth'); }
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.connected && tokenValid()) sync(); });
     setInterval(() => { if (document.visibilityState === 'visible' && st.connected && tokenValid() && !running) sync(); }, 60000);
@@ -5165,9 +5309,9 @@ const Drive = (() => {
   }
 
   // Cada escritura en la base local avisa a la sincronización
-  for (const k of ['put', 'putMany']) { const orig = DB[k]; DB[k] = async (...a) => { const r = await orig(...a); noteChanged(); return r; }; }
+  for (const k of ['put', 'putMany']) { const orig = DB[k]; DB[k] = async (...a) => { const r = await orig(...a); if (CLOUD) { anotar([].concat(a[0]).map(x => x.id)); persist(); } noteChanged(); return r; }; }
 
-  return { start, sync, connect, disconnect, noteDeleted, render, get state() { return st; }, get status() { return status; }, _merge: merge, _setToken: (t, exp) => { token = t; tokenExp = exp; } };
+  return { start, sync, connect, disconnect, noteDeleted, render, reset, importJSON, cloud: CLOUD, get state() { return st; }, get status() { return status; }, _merge: merge, _setToken: (t, exp) => { token = t; tokenExp = exp; } };
 })();
 
 /* Prueba directa de Google Books con la clave de este navegador: enseña la respuesta tal cual */

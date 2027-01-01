@@ -19,7 +19,7 @@ a{color:#1a1916}
 <h1>Política de privacidad</h1>
 <p class="small">Noesis-lib · última actualización: 1 de enero de 2027</p>
 
-<p>Noesis-lib es una página web para catalogar libros. Funciona entera en tu navegador: no tiene servidor propio, no usa cookies de seguimiento ni analítica y no guarda tus datos en ningún sitio que no sea tu dispositivo o tu Google Drive.</p>
+<p>Noesis-lib es una página web para catalogar libros. Hay dos versiones: la de <b>noesis-lib.pages.dev</b>, privada, que guarda la biblioteca en Cloudflare, y la de <b>github.io</b>, que la guarda en tu dispositivo o en tu Google Drive. Ninguna usa cookies de seguimiento ni analítica propia.</p>
 
 <h2>Qué datos usa</h2>
 <ul>
@@ -27,7 +27,14 @@ a{color:#1a1916}
 <li><b>Consultas a bases de datos de libros.</b> Para completar los datos, la página envía el ISBN, el título o el autor a Google Books, Open Library, Wikidata y todostuslibros.com, y carga las portadas desde esas webs. No se envía nada más.</li>
 </ul>
 
-<h2>Google Drive</h2>
+<h2>Versión en Cloudflare</h2>
+<ul>
+<li>Solo pueden entrar las cuentas autorizadas. Se entra con una cuenta de Google: la página recibe tu nombre, tu foto y tu correo, pero solo usa y guarda el correo. Una cookie necesaria mantiene la sesión durante 30 días desde el último uso, y se guarda el tipo de navegador de cada sesión abierta.</li>
+<li>Los libros, las etiquetas y las notas se guardan en una base de datos de la cuenta de Cloudflare de quien publica la página, y hay una copia en cada dispositivo que uses. Las fotos no se suben.</li>
+<li>Esta versión no usa Google Drive.</li>
+</ul>
+
+<h2>Google Drive (versión de github.io)</h2>
 <p>Si conectas Google Drive, la página pide el permiso <code>drive.file</code>, que solo le deja ver y modificar los archivos que crea ella misma. No puede ver ni tocar el resto de tu Drive.</p>
 <ul>
 <li>Crea en tu Drive una carpeta «Biblioteca» con dos archivos: <code>biblioteca.json</code> (tu biblioteca, para sincronizarla entre dispositivos) y <code>biblioteca.csv</code> (una copia para abrir en Excel).</li>

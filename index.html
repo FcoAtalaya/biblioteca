@@ -205,7 +205,6 @@ details summary{cursor:pointer;font-size:11px;font-weight:500;letter-spacing:.14
 .facts .full{grid-column:1 / -1}
 .facts .none{color:var(--muted)}
 /* Notas de lectura */
-#notes-import-panel.over{outline:2px dashed var(--ink);outline-offset:-8px}
 .nsec{margin-top:28px;padding-top:22px;border-top:1px solid var(--rule)}
 .nsec-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}
 .nsec-head h3{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.1;margin:0;margin-right:auto}
@@ -229,11 +228,6 @@ details summary{cursor:pointer;font-size:11px;font-weight:500;letter-spacing:.14
 .np-text{margin:8px 0;line-height:1.55;max-width:72ch}
 .nbody code{font-size:13px;background:var(--tint);padding:1px 4px;border-radius:3px}
 .sheet.dropping{outline:2px dashed var(--ink);outline-offset:-10px}
-.ni-list{list-style:none;margin:0;padding:0}
-.ni-list li{display:grid;grid-template-columns:1fr;gap:8px;padding:12px 0;border-top:1px solid var(--rule)}
-@media (min-width:760px){.ni-list li{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.9fr);align-items:center;gap:14px}}
-.ni-t{font-family:var(--serif);font-size:19px;line-height:1.15}
-.ni-list select.input{min-height:42px;font-size:14px}
 .facts .chips .chip{cursor:default}
 .grid3{display:grid;grid-template-columns:1fr;gap:12px}
 @media (min-width:640px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -266,11 +260,6 @@ details summary{cursor:pointer;font-size:11px;font-weight:500;letter-spacing:.14
 .ct-meta b{font-weight:500;color:var(--ink)}
 .pick-current{display:flex;align-items:center;gap:12px;margin-top:6px}
 .pick-current img{width:48px;height:72px;object-fit:cover;border:1px solid var(--rule);border-radius:2px}
-.diff-wrap{max-height:420px;overflow:auto;border:1px solid var(--rule);border-radius:var(--r);margin-top:12px;background:var(--paper)}
-table.diff{border-collapse:collapse;width:100%;font-size:13px}
-table.diff th{position:sticky;top:0;background:var(--tint);text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;color:var(--muted);padding:8px}
-table.diff td{border-top:1px solid var(--rule);padding:6px 8px;vertical-align:top;word-break:break-word}
-table.diff td.old{color:var(--muted);text-decoration:line-through}
 
 /* ---------- Añadir libros / escáner ---------- */
 .add-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -327,7 +316,7 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .btn{text-transform:none;letter-spacing:0;font-size:14px;min-height:44px;border-radius:var(--r)}
 .btn.sm{min-height:36px;font-size:13px;padding:0 12px}
 .eyebrow{text-transform:none;letter-spacing:0;font-size:12.5px}
-label.field > span,.facts dt,.kv dt,details summary,.stat .l,.fail-group h3,table.diff th,.ct-src{text-transform:none;letter-spacing:0;font-size:12.5px}
+label.field > span,.facts dt,.kv dt,details summary,.stat .l,.fail-group h3,.ct-src{text-transform:none;letter-spacing:0;font-size:12.5px}
 .seg{border-radius:var(--r)}
 .seg button{text-transform:none;letter-spacing:0;font-size:13px}
 .panel{border-radius:10px;padding:24px}
@@ -606,27 +595,13 @@ section.view > #books{margin-top:24px}
       <h2 id="sync-title">Google Drive</h2>
       <p class="lede" id="sync-lede">Guarda la biblioteca en tu Google Drive y la mantiene igual en todos tus dispositivos: conéctalo en cada uno con la misma cuenta. La app solo puede ver los archivos que crea ella misma, nunca el resto de tu Drive.</p>
       <div id="drive-info" style="margin-top:16px"></div>
-      <p class="small" id="sync-note" style="margin-top:14px">En la carpeta <b>Biblioteca</b> de tu Drive hay dos archivos: <b>biblioteca.json</b>, que es el que usa la app para sincronizar (no lo edites), y <b>biblioteca.csv</b>, una copia para abrir en Excel que se actualiza sola. Lo que cambies en esa copia no vuelve a la app: para eso, descárgala, corrígela y usa «Aplicar correcciones desde CSV». La sesión de Google dura una hora; después, un toque en «Toca para sincronizar» la renueva. Lo que cambies mientras tanto se guarda aquí y se sube al reconectar.</p>
+      <p class="small" id="sync-note" style="margin-top:14px">En la carpeta <b>Biblioteca</b> de tu Drive hay dos archivos: <b>biblioteca.json</b>, que es el que usa la app para sincronizar (no lo edites), y <b>biblioteca.csv</b>, una copia para abrir en Excel que se actualiza sola. Lo que cambies en esa copia no vuelve a la app. La sesión de Google dura una hora; después, un toque en «Toca para sincronizar» la renueva. Lo que cambies mientras tanto se guarda aquí y se sube al reconectar.</p>
     </div>
     <div class="panel">
       <div class="eyebrow">Exportar</div>
       <h2>CSV completo</h2>
       <p class="lede">Todos los registros, incluidas las fotos fallidas con su estado. UTF-8 con BOM, separado por punto y coma: se abre directamente en Excel en español. Sirve también como copia de seguridad.</p>
       <div class="btn-row" style="margin-top:16px"><button class="btn primary" id="export-btn">Descargar CSV</button></div>
-    </div>
-    <div class="panel">
-      <div class="eyebrow">Autores</div>
-      <h2>Completar fechas y años que falten</h2>
-      <p class="lede">Rellena lo que falte —fechas del autor y año de la obra— consultando Wikidata y Open Library. Solo completa huecos: nunca cambia un autor, un año o una fecha que ya estén puestos.</p>
-      <div class="btn-row" style="margin-top:16px"><button class="btn primary" id="complete-btn">Completar</button></div>
-      <div id="complete-result" style="margin-top:14px"></div>
-    </div>
-    <div class="panel">
-      <div class="eyebrow">Portadas</div>
-      <h2>Mejorar portadas</h2>
-      <p class="lede">Compara para cada libro la portada de Google Books y la de Open Library de su ISBN y pone la de mayor resolución (todostuslibros solo si no hay ninguna otra). Las portadas elegidas a mano solo se suben de tamaño, sin cambiar de fuente, y los libros marcados «Sin portada» no se tocan. Va despacio para respetar los límites de Open Library; si lo interrumpes, la próxima vez sigue donde se quedó.</p>
-      <div class="btn-row" style="margin-top:16px"><button class="btn primary" id="improve-btn">Mejorar portadas</button></div>
-      <div id="improve-result" style="margin-top:14px"></div>
     </div>
     <div class="panel">
       <div class="eyebrow">Importar</div>
@@ -639,27 +614,6 @@ section.view > #books{margin-top:24px}
       <div id="import-result" style="margin-top:14px"></div>
     </div>
     <div class="panel">
-      <div class="eyebrow">Actualizar</div>
-      <h2>Aplicar correcciones desde CSV</h2>
-      <p class="lede">Para un CSV exportado de aquí y corregido fuera (en Excel, a mano…). Los libros se emparejan por <b>ID</b> y sus campos se <b>sustituyen</b> por los del CSV, también si en el CSV están vacíos. Antes de aplicar nada verás un resumen de lo que va a cambiar. Las filas sin un ID conocido se pueden añadir como libros nuevos.</p>
-      <div class="btn-row" style="margin-top:16px">
-        <label class="btn" for="update-input">Seleccionar CSV corregido</label>
-        <input type="file" id="update-input" accept=".csv,text/csv,text/plain" hidden>
-      </div>
-      <div id="update-result" style="margin-top:14px"></div>
-    </div>
-    <div class="panel" id="notes-import-panel">
-      <div class="eyebrow">Notas</div>
-      <h2>Importar notas de lectura</h2>
-      <p class="lede">Archivos .txt o .md con notas o índices temáticos («Tema: páginas.»). Un archivo puede traer varios libros si cada uno empieza con su título entre guiones bajos: <b>____ Título ____</b>. Cada bloque se empareja con su libro por el título y, si el archivo se llama como el autor, también por el autor. Antes de importar verás a qué libro va cada bloque.</p>
-      <div class="btn-row" style="margin-top:16px">
-        <label class="btn" for="notes-import-input">Seleccionar archivos</label>
-        <input type="file" id="notes-import-input" accept=".txt,.md,.markdown,text/plain,text/markdown" multiple hidden>
-        <span class="small">o arrástralos aquí</span>
-      </div>
-      <div id="notes-import-result" style="margin-top:14px"></div>
-    </div>
-    <div class="panel">
       <div class="eyebrow">Google Books</div>
       <h2>Clave de API</h2>
       <p class="lede">La clave se guarda solo en este navegador: pégala una vez en cada dispositivo. Sin clave, Google Books también funciona, pero limita antes las consultas. Open Library no necesita clave.</p>
@@ -669,15 +623,6 @@ section.view > #books{margin-top:24px}
         <button class="btn ghost" id="api-test">Probar</button>
       </div>
       <div class="notice" id="api-result" style="margin-top:12px" hidden></div>
-    </div>
-    <div class="panel">
-      <div class="eyebrow">Almacenamiento</div>
-      <h2>Datos en este navegador</h2>
-      <dl class="kv" id="storage-info"></dl>
-      <p class="small" id="wipe-note" style="margin-top:12px">Los datos se guardan en este navegador y este dispositivo. Para tenerlos también en otros, conecta Google Drive. «Borrar todo» solo borra lo de este navegador: si Drive está conectado, lo desconecta y no toca la copia de Drive.</p>
-      <div class="btn-row" style="margin-top:16px">
-        <button class="btn danger" id="wipe-btn">Borrar todo</button>
-      </div>
     </div>
   </section>
 </main>
@@ -1255,38 +1200,6 @@ const Core = (() => {
   }
   const issuesKey = r => computeIssues(r).join('|');
 
-  /* ================= Modo «Actualizar desde CSV» ================= */
-  const UPDATABLE = ['isbn13', 'title', 'authors', 'translators', 'publisher', 'year', 'editionYear', 'authorBirth', 'authorDeath', 'language', 'pages',
-    'file', 'source', 'shelf', 'lentTo', 'notes', 'coverUrl', 'tags', 'readStatus', 'status', 'coverLocked', 'issuesChecked', 'ocrCorrected', 'extraCopy', 'claudeReviewed'];
-  /* Campos que se aplican desde el CSV pero nunca se enseñan en la app. */
-  const HIDDEN_FIELDS = ['claudeReviewed'];
-  const FIELD_LABEL = { isbn13: 'ISBN', title: 'Título', authors: 'Autor(es)', translators: 'Traductor', publisher: 'Editorial', year: 'Año de la obra',
-    editionYear: 'Año de la edición', authorBirth: 'Nacimiento del autor', authorDeath: 'Muerte del autor', language: 'Idioma', pages: 'Páginas',
-    file: 'Archivo', source: 'Fuente', shelf: 'Estantería', lentTo: 'Prestado a', notes: 'Notas', coverUrl: 'Portada', tags: 'Etiquetas',
-    readStatus: 'Lectura', status: 'Estado', coverLocked: 'Portada fijada', issuesChecked: 'Revisado', ocrCorrected: 'Corregido por OCR', extraCopy: 'Ejemplar adicional' };
-  const PRESENT_TO_FIELD = { isbn: 'isbn13', candidates: null, workViaLabel: null, authorSource: null, id: null };
-  const norm = v => Array.isArray(v) ? v.join(' | ') : (v === true ? 'Sí' : v === false || v == null ? '' : String(v));
-  /* Diferencias campo a campo entre un registro y una fila del CSV (solo columnas presentes). */
-  function diffForUpdate(existing, incoming, present) {
-    const fields = present.map(h => (h in PRESENT_TO_FIELD) ? PRESENT_TO_FIELD[h] : h).filter(f => f && UPDATABLE.includes(f));
-    const changes = [];
-    for (const f of fields) {
-      const before = norm(existing[f]), after = norm(incoming[f]);
-      if (before !== after) changes.push({ field: f, label: FIELD_LABEL[f] || f, before, after, hidden: HIDDEN_FIELDS.includes(f) });
-    }
-    return changes;
-  }
-  function applyUpdate(existing, incoming, changes) {
-    const out = { ...existing };
-    for (const c of changes) {
-      const v = incoming[c.field];
-      if (['authors', 'translators', 'tags'].includes(c.field)) out[c.field] = Array.isArray(v) ? v : [];
-      else if (['coverLocked', 'issuesChecked', 'ocrCorrected', 'extraCopy', 'claudeReviewed'].includes(c.field)) out[c.field] = !!v;
-      else if (c.field === 'isbn13') out.isbn13 = v || null;
-      else out[c.field] = v == null ? '' : v;
-    }
-    return out;
-  }
 
 
   return {
@@ -1295,7 +1208,7 @@ const Core = (() => {
     langName, toCSV, parseCSV, recordsFromCSV, mergeKey, mergeInto, fold,
     STATUS_LABEL, READ_LABEL, CSV_COLUMNS, sleep,
     cleanTitle, hasStrippedAccents, repairWithReference, cleanPersonName, samePerson, dedupeAuthors, cleanPublisher, cleanLanguage,
-    computeIssues, issuesKey, diffForUpdate, applyUpdate, FIELD_LABEL,
+    computeIssues, issuesKey,
   };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
@@ -4000,60 +3913,6 @@ async function onDetailDrop(files) {
 }
 
 /* Importar notas de varios libros (Datos) */
-let pendingNotes = null;
-async function previewNotesImport(files) {
-  const box = $('#notes-import-result');
-  const fs = [...files].filter(isNotesFile);
-  if (!fs.length) { box.innerHTML = `<div class="notice danger">Solo se pueden importar archivos .txt o .md.</div>`; return; }
-  const recs = libraryRecords();
-  const rows = [];
-  for (const f of fs) for (const s of Notes.split(await readTextFile(f), f.name)) {
-    const cands = Notes.candidates(s, recs, authorsStr);
-    rows.push({ sec: s, cands, id: cands[0] ? cands[0].r.id : '', mode: 'append' });
-  }
-  if (!rows.length) { box.innerHTML = `<div class="notice danger">Los archivos están vacíos.</div>`; return; }
-  pendingNotes = rows;
-  renderNotesImport();
-}
-function renderNotesImport() {
-  const box = $('#notes-import-result');
-  const rows = pendingNotes;
-  const n = rows.filter(x => x.id).length;
-  box.innerHTML = `<ul class="ni-list">${rows.map((x, i) => {
-    const r = x.id && state.records.get(x.id);
-    const opts = x.cands.map(c => `<option value="${c.r.id}" ${c.r.id === x.id ? 'selected' : ''}>${esc(c.r.title)}${authorsStr(c.r) ? ' — ' + esc(authorsStr(c.r)) : ''}</option>`).join('');
-    return `<li>
-      <div><div class="ni-t">${esc(x.sec.title || x.sec.hint || 'Sin título')}</div>
-        <div class="small">${esc(x.sec.file)} · ${x.sec.count} ${x.sec.count === 1 ? 'entrada' : 'entradas'}</div></div>
-      <select class="input" data-nibook="${i}" aria-label="Libro">${opts}<option value="" ${x.id ? '' : 'selected'}>${x.cands.length ? 'No importar' : 'Ningún libro coincide: no importar'}</option></select>
-      ${r && (r.notes || '').trim() ? `<select class="input" data-nimode="${i}" aria-label="Si ya tiene notas">
-        <option value="append" ${x.mode === 'append' ? 'selected' : ''}>Ya tiene notas: añadir al final</option>
-        <option value="replace" ${x.mode === 'replace' ? 'selected' : ''}>Ya tiene notas: sustituir</option></select>` : '<span></span>'}
-    </li>`;
-  }).join('')}</ul>
-  <p class="small" style="margin:10px 0 0">Si un libro no sale en la lista, importa sus notas desde su ficha con «Importar archivo».</p>
-  <div class="btn-row" style="margin-top:14px">
-    <button class="btn primary" id="ni-apply" ${n ? '' : 'disabled'}>Importar ${n} ${n === 1 ? 'bloque' : 'bloques'}</button>
-    <button class="btn ghost" id="ni-cancel">Cancelar</button></div>`;
-}
-async function applyNotesImport() {
-  const rows = (pendingNotes || []).filter(x => x.id);
-  const touched = new Set();
-  let same = 0;
-  for (const x of rows) {
-    const r = state.records.get(x.id);
-    if (!r) continue;
-    // Varios bloques al mismo libro: el primero decide si sustituye; los siguientes se añaden
-    const before = r.notes || '';
-    r.notes = x.mode === 'replace' && !touched.has(r.id) ? x.sec.text : joinNotes(r.notes, x.sec.text);
-    if (r.notes === before) { same++; continue; }
-    touched.add(r.id);
-  }
-  for (const id of touched) await save(state.records.get(id));
-  pendingNotes = null;
-  renderAll();
-  $('#notes-import-result').innerHTML = `<div class="notice ok"><b>Notas importadas en ${touched.size} ${touched.size === 1 ? 'libro' : 'libros'}.</b>${same ? ` ${same} ya estaban.` : ''}</div>`;
-}
 
 /* Ficha del libro */
 let detailTags = [];
@@ -4389,47 +4248,6 @@ async function onPickerAction(e) {
    resolución (todostuslibros solo si no hay otra). Las portadas elegidas a mano solo
    se suben de tamaño dentro de su fuente. Nunca toca «sin-portada». Se puede
    interrumpir: la próxima vez continúa donde se quedó. */
-async function improveCovers(btn) {
-  const out = $('#improve-result');
-  const recs = libraryRecords().filter(r => r.coverUrl !== SIN_PORTADA && r.coverCmp !== 2 && (r.isbn13 || r.coverUrl));
-  if (!recs.length) {
-    const low = libraryRecords().filter(r => hasCoverImg(r) && r.coverW && +r.coverW < MIN_ANCHO).length;
-    out.innerHTML = `<div class="notice ok">Todas las portadas están revisadas.${low ? ` ${low} siguen en baja resolución porque no hay una mejor en Google Books ni en Open Library: para esas, prueba «Editar portada».` : ''}</div>`;
-    return;
-  }
-  const done = busy(btn, 'Mejorando…');
-  await calibrateRellenos().catch(() => null);
-  let n = 0, changed = 0, toOL = 0, toGoogle = 0, low = 0, none = 0;
-  for (const r of recs) {
-    out.innerHTML = `<p class="small">Revisando ${++n} de ${recs.length}: ${esc(r.title)}</p>`;
-    try {
-      const before = r.coverUrl, beforeArea = (+r.coverW || 0) * (+r.coverH || 0);
-      let best = null;
-      if (r.isbn13 && !r.coverLocked) {
-        best = await bestCoverForIsbn(r.isbn13, { googleUrl: /books\.google/.test(r.coverUrl || '') ? r.coverUrl : null });
-      } else if (r.coverUrl) {
-        let url = r.coverUrl;
-        const m = url.match(/covers\.openlibrary\.org\/b\/isbn\/(\d+)/);
-        if (m) { const byId = await olCoverById(m[1]); if (byId) url = byId; }
-        best = await mejorPortada(url);
-      }
-      if (best && (best.url !== before || coverArea(best) > beforeArea)) {
-        const locked = r.coverLocked;
-        if (coverFamily(best.url) !== coverFamily(before || '')) { if (coverFamily(best.url) === 'openlibrary') toOL++; if (coverFamily(best.url) === 'google') toGoogle++; }
-        setCoverFields(r, best); r.coverLocked = locked;
-        if (best.url !== before) changed++;
-      } else if (best) { r.coverW = best.w; r.coverH = best.h; }
-      else if (!before) none++;
-      if (best && best.low) low++;
-      r.coverCmp = 2;
-      state.brokenCovers.delete(r.id);
-      await save(r);
-    } catch (e) { /* sigue con el resto */ }
-  }
-  done();
-  out.innerHTML = `<div class="notice ok"><b>${recs.length} portadas revisadas:</b> ${changed} cambiadas (${toOL} pasaron a Open Library y ${toGoogle} a Google Books por tener más resolución), ${low} siguen en baja resolución${none ? `, ${none} sin portada en ninguna fuente` : ''}.</div>`;
-  renderAll();
-}
 
 /* ---------------- exportar / importar ---------------- */
 function exportRecords() {
@@ -4458,62 +4276,6 @@ async function readCSVFile(file) {
   const buf = await file.arrayBuffer();
   try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
   catch (e) { return new TextDecoder('windows-1252').decode(buf); }   // CSV guardado por Excel en ANSI
-}
-/* ---------- Actualizar desde CSV: sustituye campos por ID, con vista previa ---------- */
-let pendingUpdate = null;
-async function previewUpdate(file) {
-  const box = $('#update-result');
-  const { records, present, warnings, unknownHeaders } = Core.recordsFromCSV(await readCSVFile(file));
-  if (!present.includes('id')) { box.innerHTML = '<div class="notice danger">El CSV no tiene columna <b>ID</b>: este modo empareja por ID. Para añadir libros usa «Añadir desde CSV».</div>'; return; }
-  const plan = { changes: [], unchanged: 0, newRows: [], noId: 0 };
-  for (const inc of records) {
-    const ex = inc.id && state.records.get(inc.id);
-    if (!ex) { if (inc.id) plan.newRows.push(inc); else plan.noId++; continue; }
-    const ch = Core.diffForUpdate(ex, inc, present);
-    if (ch.length) plan.changes.push({ ex, inc, ch });
-    if (!ch.some(x => !x.hidden)) plan.unchanged++;
-  }
-  pendingUpdate = plan;
-  // Los campos ocultos se aplican, pero no se cuentan ni se enseñan
-  const shown = plan.changes.map(c => ({ ...c, ch: c.ch.filter(x => !x.hidden) })).filter(c => c.ch.length);
-  const cells = shown.reduce((n, c) => n + c.ch.length, 0);
-  const byField = {};
-  shown.forEach(c => c.ch.forEach(x => { byField[x.label] = (byField[x.label] || 0) + 1; }));
-  const rows = shown.slice(0, 150).flatMap(c => c.ch.map(x => `<tr><td>${esc(c.ex.title || c.ex.file || c.ex.id)}</td><td>${esc(x.label)}</td><td class="old">${esc(x.before) || '<i>vacío</i>'}</td><td>${esc(x.after) || '<i>vacío</i>'}</td></tr>`)).join('');
-  box.innerHTML = `
-    <div class="notice"><b>${shown.length} libros cambian (${cells} celdas)</b> · ${plan.unchanged} sin cambios · ${plan.newRows.length} filas con un ID que no existe aquí${plan.noId ? ` · ${plan.noId} filas sin ID (se ignoran)` : ''}.
-      ${Object.keys(byField).length ? `<br><span class="small">Por campo: ${esc(Object.entries(byField).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · '))}</span>` : ''}</div>
-    ${warnings.length ? `<div class="notice" style="margin-top:8px"><b>Avisos:</b><br>${warnings.slice(0, 15).map(esc).join('<br>')}</div>` : ''}
-    ${unknownHeaders.length ? `<p class="small">Columnas ignoradas: ${esc(unknownHeaders.join(', '))}</p>` : ''}
-    ${rows ? `<div class="diff-wrap"><table class="diff"><thead><tr><th>Libro</th><th>Campo</th><th>Antes</th><th>Después</th></tr></thead><tbody>${rows}</tbody></table></div>
-      ${shown.length > 150 ? `<p class="small">Se muestran los cambios de los primeros 150 libros.</p>` : ''}` : ''}
-    ${plan.newRows.length ? `<label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="update-add-new" checked style="width:20px;height:20px"> Añadir también los ${plan.newRows.length} libros cuyo ID no existe aquí</label>` : ''}
-    <div class="btn-row" style="margin-top:14px">
-      ${plan.changes.length || plan.newRows.length ? `<button class="btn primary" id="update-apply">Aplicar cambios</button>` : ''}
-      <button class="btn ghost" id="update-cancel">${plan.changes.length || plan.newRows.length ? 'Cancelar' : 'Cerrar'}</button>
-    </div>`;
-}
-async function applyPendingUpdate() {
-  const plan = pendingUpdate; if (!plan) return;
-  const addNew = !!($('#update-add-new') && $('#update-add-new').checked);
-  const toSave = [];
-  for (const c of plan.changes) {
-    const upd = Core.applyUpdate(c.ex, c.inc, c.ch);
-    Object.assign(c.ex, upd);
-    if (c.ch.some(x => ['authors', 'title'].includes(x.field))) { c.ex.authorDoubt = ''; c.ex.titleDoubt = ''; }
-    if (c.ch.some(x => x.field === 'coverUrl')) state.brokenCovers.delete(c.ex.id);
-    c.ex.updatedAt = Date.now();
-    toSave.push(c.ex);
-  }
-  if (addNew) for (const inc of plan.newRows) {
-    const rec = newRecord({ ...inc, method: 'csv' });
-    if (!rec.tags) rec.tags = [];
-    state.records.set(rec.id, rec); toSave.push(rec);
-  }
-  await DB.putMany(toSave);
-  pendingUpdate = null;
-  $('#update-result').innerHTML = `<div class="notice ok"><b>Aplicado:</b> ${plan.changes.filter(c => c.ch.some(x => !x.hidden)).length} libros actualizados${addNew && plan.newRows.length ? ` y ${plan.newRows.length} añadidos` : ''}.</div>`;
-  renderAll();
 }
 async function importCSV(file) {
   const { records, unknownHeaders, warnings } = Core.recordsFromCSV(await readCSVFile(file));
@@ -4546,44 +4308,7 @@ async function importCSV(file) {
     (warnings.length ? `<div class="notice" style="margin-top:8px"><b>Avisos:</b><br>${warnings.slice(0, 20).map(esc).join('<br>')}${warnings.length > 20 ? `<br>… y ${warnings.length - 20} más` : ''}</div>` : '') +
     (unknownHeaders.length ? `<p class="small">Columnas ignoradas: ${esc(unknownHeaders.join(', '))}</p>` : '');
 }
-/* Completa obra original y fechas de autor en registros hechos antes de existir
-   esta función, importados de CSV o introducidos a mano. */
-async function completeAuthors(btn) {
-  // Solo rellena lo que falta: nunca cambia autores, años ni fechas que ya existan
-  const recs = libraryRecords().filter(r => (r.authors || []).length && (!r.authorBirth || !r.year));
-  const out = $('#complete-result');
-  if (!recs.length) { out.innerHTML = '<div class="notice ok">Todos los libros tienen ya fechas de autor y año de la obra.</div>'; return; }
-  const done = busy(btn, 'Completando…');
-  let n = 0, withBirth = 0, withYear = 0;
-  for (const r of recs) {
-    out.innerHTML = `<p class="small">Completando ${++n} de ${recs.length}: ${esc(r.title)}</p>`;
-    try {
-      await enrichAuthorData(r, { fillOnly: true, canonical: false, work: !r.year });
-      if (!r.year && !/Manual/.test(r.source || '')) {
-        const w = await olWork(r.isbn13 || null, r.title, r.authors).catch(() => null);
-        if (w && w.year && (!r.editionYear || +w.year <= +r.editionYear) && w.workAuthors.some(wa => r.authors.some(ea => sameAuthor(ea, wa)))) { r.year = w.year; r.workVia = w.via; }
-      }
-      if (r.authorBirth) withBirth++;
-      if (r.year) withYear++;
-      await save(r);
-    } catch (e) { /* sigue con el resto */ }
-  }
-  done();
-  out.innerHTML = `<div class="notice ok"><b>${recs.length} libros revisados.</b> ${withBirth} con fechas del autor y ${withYear} con año de la obra.${recs.some(r => !r.authorBirth || !r.year) ? ' El resto no se ha encontrado con seguridad: complétalo a mano en la ficha (los dudosos aparecen como «revisar»).' : ''}</div>`;
-  renderAll();
-}
-async function renderStorage() {
-  const all = [...state.records.values()];
-  const c = countBy(all);
-  let usage = '';
-  try { const e = await navigator.storage.estimate(); usage = `${(e.usage / 1048576).toFixed(1)} MB`; } catch (e) { usage = '—'; }
-  $('#storage-info').innerHTML = `
-    <dt>Libros</dt><dd>${c.registrado}</dd>
-    <dt>Pendientes</dt><dd>${c.no_leido + c.no_encontrado + c.varios + c.duplicado} (fallidas, varios ISBN o duplicados)</dd>
-    <dt>Registros</dt><dd>${all.length}</dd>
-    <dt>Espacio</dt><dd>${usage}</dd>`;
-  $('#api-key').value = meta.apiKey || '';
-}
+function renderStorage() { $('#api-key').value = meta.apiKey || ''; }
 
 /* ---------------- navegación y render global ---------------- */
 let currentView = 'library';
@@ -4775,56 +4500,12 @@ function bind() {
 
   // Datos
   $('#export-btn').addEventListener('click', exportCSV);
-  $('#improve-btn').addEventListener('click', e => improveCovers(e.currentTarget));
-  $('#complete-btn').addEventListener('click', e => completeAuthors(e.currentTarget));
-  $('#update-input').addEventListener('change', async e => {
-    const fl = e.target.files[0]; e.target.value = '';
-    if (fl) { try { await previewUpdate(fl); } catch (err) { $('#update-result').innerHTML = `<div class="notice danger">Error al leer el CSV: ${esc(err.message)}</div>`; } }
-  });
-  $('#update-result').addEventListener('click', async e => {
-    if (e.target.id === 'update-apply') { const done = busy(e.target, 'Aplicando…'); await applyPendingUpdate(); done(); }
-    if (e.target.id === 'update-cancel') { pendingUpdate = null; $('#update-result').innerHTML = ''; }
-  });
   $('#import-input').addEventListener('change', async e => {
     const fl = e.target.files[0]; e.target.value = '';
     if (fl) { try { await importCSV(fl); } catch (err) { $('#import-result').innerHTML = `<div class="notice danger">Error al importar: ${esc(err.message)}</div>`; } }
   });
-  $('#notes-import-input').addEventListener('change', async e => {
-    const fs = [...e.target.files]; e.target.value = '';
-    if (fs.length) { try { await previewNotesImport(fs); } catch (err) { $('#notes-import-result').innerHTML = `<div class="notice danger">Error al leer: ${esc(err.message)}</div>`; } }
-  });
-  const nip = $('#notes-import-panel');
-  ['dragenter', 'dragover'].forEach(ev => nip.addEventListener(ev, e => { e.preventDefault(); nip.classList.add('over'); }));
-  ['dragleave', 'drop'].forEach(ev => nip.addEventListener(ev, e => { e.preventDefault(); nip.classList.remove('over'); }));
-  nip.addEventListener('drop', e => { const fs = [...(e.dataTransfer.files || [])]; if (fs.length) previewNotesImport(fs); });
-  $('#notes-import-result').addEventListener('change', e => {
-    const b = e.target.closest('[data-nibook]'), m = e.target.closest('[data-nimode]');
-    if (b) { pendingNotes[+b.dataset.nibook].id = b.value; renderNotesImport(); }
-    if (m) pendingNotes[+m.dataset.nimode].mode = m.value;
-  });
-  $('#notes-import-result').addEventListener('click', async e => {
-    if (e.target.id === 'ni-apply') { const done = busy(e.target, 'Importando…'); await applyNotesImport(); done(); }
-    if (e.target.id === 'ni-cancel') { pendingNotes = null; $('#notes-import-result').innerHTML = ''; }
-  });
   $('#api-test').addEventListener('click', testGoogleKey);
   $('#api-save').addEventListener('click', () => { meta.apiKey = $('#api-key').value.trim(); saveMeta(); toast(meta.apiKey ? 'Clave guardada en este navegador.' : 'Clave borrada: Google Books se consultará sin clave.'); });
-  $('#wipe-btn').addEventListener('click', async e => {
-    const btn = e.currentTarget;
-    if (!btn.dataset.confirm) btn.dataset.confirm = 'Pulsa otra vez para borrarlo todo';
-    if (!arm(btn)) return;
-    if (state.running) { toast('Detén el proceso antes de borrar.'); return; }
-    if (Drive.cloud) {
-      if (Drive.state.dirty || Drive.status.kind !== 'ok') { toast('Hay cambios sin subir o no hay conexión: sincroniza antes de vaciar este dispositivo.', 6000); return; }
-      await DB.clear(); state.records.clear(); meta = { apiKey: meta.apiKey }; saveMeta(); Drive.reset();
-      renderAll(); renderStorage(); toast('Vaciado. Se vuelve a descargar de tu biblioteca en la nube.', 5000);
-      return;
-    }
-    const wasDrive = Drive.state.connected;
-    if (wasDrive) Drive.disconnect();
-    await DB.clear();
-    state.records.clear(); meta = { apiKey: meta.apiKey }; saveMeta();
-    renderAll(); renderStorage(); toast(wasDrive ? 'Borrado en este navegador y Drive desconectado. La copia de Drive no se ha tocado.' : 'Todos los datos borrados.', 5000);
-  });
 
 }
 
@@ -5226,8 +4907,6 @@ const Drive = (() => {
     await DB.clear(); localStorage.removeItem(KEY); localStorage.removeItem(ALIAS_KEY);
     location.reload();
   }
-  /* Vuelve a empezar en este dispositivo y baja todo de la nube */
-  function reset() { clearTimeout(timer); st = { deleted: {}, connected: true, pend: {}, delPend: {}, email: st.email }; persist(); schedule(50); }
   async function connect() {
     if (CLOUD) { login(); return; }
     if (!supported) { toast('Google Drive solo funciona desde la web publicada, no desde un archivo abierto en el disco.'); return; }
@@ -5326,9 +5005,6 @@ const Drive = (() => {
       document.getElementById('sync-title').textContent = 'Tu biblioteca en la nube';
       document.getElementById('sync-lede').textContent = 'Se guarda en tu cuenta de Cloudflare y se mantiene igual en todos los dispositivos donde entres con tu cuenta de Google.';
       document.getElementById('sync-note').innerHTML = 'También se guarda una copia en este dispositivo: puedes seguir trabajando si caduca la sesión o te quedas sin conexión, y los cambios se suben después. «Cerrar sesión» borra esa copia, no lo que hay en la nube. <b>Cargar biblioteca.json</b> trae los libros desde el archivo que la versión anterior guarda en la carpeta Biblioteca de tu Drive.';
-      document.getElementById('wipe-note').textContent = 'Aquí hay una copia de tu biblioteca para trabajar sin conexión. «Vaciar este dispositivo» la borra y la vuelve a descargar: no toca lo que hay en la nube.';
-      document.getElementById('wipe-btn').textContent = 'Vaciar este dispositivo';
-      document.getElementById('wipe-btn').dataset.confirm = 'Pulsa otra vez para vaciarlo';
       document.addEventListener('change', e => { if (e.target.id === 'json-input' && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ''; importJSON(f).catch(x => toast(x.message || String(x), 6000)); } });
       window.addEventListener('online', () => { if (tokenValid()) sync(); });
     }
@@ -5344,7 +5020,7 @@ const Drive = (() => {
   // Cada escritura en la base local avisa a la sincronización
   for (const k of ['put', 'putMany']) { const orig = DB[k]; DB[k] = async (...a) => { const r = await orig(...a); if (CLOUD) { anotar([].concat(a[0]).map(x => x.id)); persist(); } noteChanged(); return r; }; }
 
-  return { start, sync, connect, disconnect, noteDeleted, render, reset, importJSON, cloud: CLOUD, get state() { return st; }, get status() { return status; }, _merge: merge, _setToken: (t, exp) => { token = t; tokenExp = exp; } };
+  return { start, sync, connect, disconnect, noteDeleted, render, importJSON, cloud: CLOUD, get state() { return st; }, get status() { return status; }, _merge: merge, _setToken: (t, exp) => { token = t; tokenExp = exp; } };
 })();
 
 /* Prueba directa de Google Books con la clave de este navegador: enseña la respuesta tal cual */

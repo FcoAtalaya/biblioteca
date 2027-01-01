@@ -335,7 +335,7 @@ label.field > span,.facts dt,.kv dt,details summary,.stat .l,.fail-group h3,.ct-
 /* Estructura: riel de secciones + panel de la biblioteca + contenido */
 .app{display:flex;min-height:100vh}
 .rail{width:60px;flex:none;position:sticky;top:0;height:100vh;height:100dvh;padding:14px 0;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg);z-index:20}
-.rail .mark{width:36px;height:36px;margin-bottom:14px;padding-right:2px;border-radius:9px;background:var(--ink);color:#fff;font-family:var(--serif);font-style:italic;font-size:25px;line-height:33px;text-align:center}
+.rail .mark,.rail .mark:hover{display:block;width:36px;height:36px;margin-bottom:14px;padding:0 2px 0 0;border-radius:9px;background:var(--ink);color:#fff;font-family:var(--serif);font-style:italic;font-size:25px;line-height:33px;text-align:center}
 .rail button{appearance:none;position:relative;width:40px;height:40px;padding:0;border:0;border-radius:9px;background:none;cursor:pointer;display:grid;place-items:center;color:#55524c}
 .rail button:hover{background:var(--hover)}
 .rail button[aria-current="page"]{background:var(--active);color:var(--ink)}
@@ -349,7 +349,7 @@ label.field > span,.facts dt,.kv dt,details summary,.stat .l,.fail-group h3,.ct-
 .side{width:252px;flex:none;position:sticky;top:0;height:100vh;height:100dvh;padding:8px 8px 8px 0;background:var(--bg)}
 .side-in{height:100%;display:flex;flex-direction:column;padding:14px 8px 10px;background:var(--side);border:1px solid var(--rule);border-radius:12px;overflow-y:auto}
 .side-top{display:flex;align-items:center;justify-content:space-between;padding:0 2px 14px 0}
-.brand{padding:0 10px;font-family:var(--serif);font-style:italic;font-size:27px;line-height:1.1}
+.brand{appearance:none;border:0;background:none;color:inherit;cursor:pointer;text-align:left;padding:0 10px;font-family:var(--serif);font-style:italic;font-size:27px;line-height:1.1}
 .sq{appearance:none;width:32px;height:32px;flex:none;padding:0;border:0;border-radius:7px;background:none;cursor:pointer;display:grid;place-items:center;color:var(--muted)}
 .sq:hover{background:var(--hover)}
 #unfold{display:none;margin:0 6px 0 -7px;vertical-align:middle}
@@ -369,7 +369,7 @@ label.field > span,.facts dt,.kv dt,details summary,.stat .l,.fail-group h3,.ct-
 .nav .tg[aria-expanded="true"] svg.i{transform:rotate(90deg)}
 .nav .kids{margin:0 0 6px 18px;padding-left:9px;border-left:1px solid var(--rule-2)}
 .nav .kids .item{min-height:31px;font-size:13.5px}
-.rail button:focus-visible,.nav button:focus-visible,.sq:focus-visible,.shelf-pick:focus-visible,.crumb:focus-visible{outline:2px solid var(--ink);outline-offset:-1px}
+.brand:focus-visible,.rail button:focus-visible,.nav button:focus-visible,.sq:focus-visible,.shelf-pick:focus-visible,.crumb:focus-visible{outline:2px solid var(--ink);outline-offset:-1px}
 .side-empty{margin:0;padding:0 10px;font-size:12px;color:var(--muted)}
 .side-foot{margin-top:auto;padding:14px 4px 0}
 .side-foot .drive-pill{margin:0}
@@ -466,7 +466,7 @@ section.view > #books{margin-top:24px}
   :root{--tabs:calc(62px + env(safe-area-inset-bottom))}
   .app{display:block;padding-bottom:var(--tabs)}
   .rail{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;height:var(--tabs);flex-direction:row;align-items:flex-start;justify-content:space-around;gap:0;padding:5px 8px 0;border-top:1px solid var(--rule);z-index:40}
-  .rail .mark{display:none}
+  .rail .mark,.rail .mark:hover{display:none}
   .rail .r-process,.rail .r-data{margin:0}
   .rail button{flex:0 1 84px;height:52px;align-content:center;gap:2px}
   .rail button:hover:not([aria-current]){background:none}
@@ -495,7 +495,7 @@ section.view > #books{margin-top:24px}
   .lib-head .page-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #view-library{position:relative}
   .crumb{min-height:32px;margin:-6px 0 -18px}
-  .rail button,.nav button,.shelf-pick,.sq{-webkit-tap-highlight-color:transparent}
+  .brand,.rail button,.nav button,.shelf-pick,.sq{-webkit-tap-highlight-color:transparent}
   .bulkbar{bottom:calc(var(--tabs) + 8px)}
   .toast{bottom:calc(var(--tabs) + 14px)}
   .wrap{padding:0 16px}
@@ -537,7 +537,7 @@ section.view > #books{margin-top:24px}
 </svg>
 <div class="app">
 <nav class="rail" aria-label="Secciones">
-  <div class="mark" aria-hidden="true">N</div>
+  <button class="mark" type="button" data-home title="Ir al inicio" aria-label="Noesis-lib, ir al inicio">N</button>
   <button type="button" data-view="library" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Biblioteca</span></button>
   <button type="button" data-view="map"><svg class="i" aria-hidden="true"><use href="#i-map"/></svg><span>Mapa</span></button>
   <button type="button" data-view="process" class="r-process"><svg class="i" aria-hidden="true"><use href="#i-scan"/></svg><span>Procesar</span></button>
@@ -545,7 +545,7 @@ section.view > #books{margin-top:24px}
 </nav>
 <aside class="side" id="side" aria-label="Estanterías">
   <div class="side-in">
-    <div class="side-top"><div class="brand">Noesis-lib</div><button class="sq" type="button" id="fold" title="Ocultar panel" aria-label="Ocultar panel"><svg class="i" aria-hidden="true"><use href="#i-fold"/></svg></button></div>
+    <div class="side-top"><button class="brand" type="button" data-home title="Ir al inicio">Noesis-lib</button><button class="sq" type="button" id="fold" title="Ocultar panel" aria-label="Ocultar panel"><svg class="i" aria-hidden="true"><use href="#i-fold"/></svg></button></div>
     <nav class="nav" aria-label="Estanterías">
       <div class="row"><button class="item" type="button" data-shelf=""><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Todos los libros</span><span class="n" id="lib-count"></span></button></div>
       <h3>Estanterías</h3>
@@ -556,7 +556,7 @@ section.view > #books{margin-top:24px}
 </aside>
 <div class="side-veil" id="side-veil"></div>
 <div class="content">
-<header class="topbar"><div class="brand">Noesis-lib</div><button class="drive-pill" type="button" hidden></button></header>
+<header class="topbar"><button class="brand" type="button" data-home title="Ir al inicio">Noesis-lib</button><button class="drive-pill" type="button" hidden></button></header>
 <main class="wrap">
   <!-- ================= PROCESAR ================= -->
   <section class="view" id="view-process" hidden>
@@ -4455,6 +4455,12 @@ function renderAll() {
 
 /* ---------------- eventos ---------------- */
 function bind() {
+  // El nombre lleva al inicio: toda la biblioteca, sin búsqueda ni filtros (el orden elegido se mantiene)
+  $$('[data-home]').forEach(b => b.addEventListener('click', () => {
+    state.libFilter.q = state.libFilter.read = '';
+    $('#q').value = '';
+    goShelf('');
+  }));
   $('.rail').addEventListener('click', e => {
     const b = e.target.closest('[data-view]');
     if (!b) return;

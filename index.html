@@ -335,7 +335,7 @@ label.field > span,.facts dt,.kv dt,details summary,.stat .l,.fail-group h3,.ct-
 /* Estructura: barra lateral + contenido */
 .app{display:flex;min-height:100vh}
 .side{width:232px;flex:none;background:var(--side);border-right:1px solid var(--rule);padding:20px 12px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow-y:auto}
-.brand{display:flex;align-items:center;gap:8px;padding:0 10px;font-family:var(--serif);font-size:22px;line-height:1.1}
+.brand{display:flex;align-items:center;gap:8px;padding:0 10px;font-family:var(--serif);font-style:italic;font-size:38px;line-height:1.1}
 .brand em{font-style:italic;color:var(--ink-2)}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav h3{margin:0 0 6px;padding:0 10px;font-size:12px;font-weight:500;color:var(--muted)}
@@ -435,7 +435,7 @@ section.view > #books{margin-top:24px}
 @media (max-width:759px){
   .app{flex-direction:column}
   .side{width:auto;height:auto;position:relative;border-right:0;border-bottom:1px solid var(--rule);padding:12px 12px 10px;gap:10px;overflow:visible}
-  .brand{padding:0 4px;font-size:20px}
+  .brand{padding:0 4px;font-size:28px}
   .side-foot{position:absolute;top:10px;right:12px;margin:0;padding:0}
   .main-nav{flex-direction:row}
   .main-nav .item{justify-content:center;flex:1 1 0;min-width:0;gap:6px;padding:6px 6px}
@@ -482,7 +482,7 @@ section.view > #books{margin-top:24px}
 </svg>
 <div class="app">
 <aside class="side" aria-label="Navegación">
-  <div class="brand"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Noesis-lib</span></div>
+  <div class="brand"><span>Noesis-lib</span></div>
   <nav class="nav main-nav" aria-label="Secciones">
     <button class="item" type="button" data-view="library" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Biblioteca</span><span class="n" id="lib-count"></span></button>
     <button class="item" type="button" data-view="process"><svg class="i" aria-hidden="true"><use href="#i-scan"/></svg><span>Procesar</span></button>
@@ -4880,7 +4880,7 @@ const Drive = (() => {
     const fija = !st.synced;
     w.style.cssText = 'position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:' + (fija ? 'var(--paper,#fff)' : 'rgba(20,18,15,.35)');
     w.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="entrar-t" style="background:var(--paper,#fff);border-radius:16px;padding:32px;max-width:360px;width:100%;text-align:center">
-      <h2 id="entrar-t" style="font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;margin:0 0 8px">Noesis-lib</h2>
+      <h2 id="entrar-t" style="font-family:var(--serif);font-style:italic;font-weight:400;font-size:46px;line-height:1.1;margin:0 0 8px">Noesis-lib</h2>
       <p class="small" style="margin:0 0 20px">${fija ? 'Entra con tu cuenta de Google para ver la biblioteca.' : 'La sesión ha caducado. Tus cambios están guardados en este dispositivo.'}</p>
       <div id="entrar-g" style="display:flex;justify-content:center;min-height:44px"></div>
       <p class="small" id="entrar-e" role="alert" style="color:var(--danger);margin:14px 0 0"></p>

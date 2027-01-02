@@ -513,6 +513,48 @@ section.view > #books{margin-top:24px}
   .books .cover{height:236px}
 
 }
+/* ---------- Mapa ---------- */
+body.en-mapa{overflow:hidden}
+body.en-mapa .foot{display:none}
+body.en-mapa main.wrap{max-width:none;padding:0}
+#view-map{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);border-left:1px solid var(--rule);font-size:16px;line-height:1.6}
+section#view-map > *{margin:0 !important;min-width:0}
+#view-map button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+#view-map h1,#view-map h2,#view-map h3{font-weight:400;margin:0;letter-spacing:0}
+#mapa-app{position:relative;overflow:hidden}
+#mapa-aviso{position:absolute;inset:0;z-index:7;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:#f7f6f3;color:var(--muted)}
+#mapa-aviso p{margin:0;max-width:34em}
+#view-map #mapa-aviso .btn{padding:0 18px;border:1px solid var(--rule-2);background:#fff;color:var(--ink);font-size:14px;font-weight:500}
+#view-map #mapa-p .fi{margin-top:18px;min-height:44px;padding:0 16px;border:1px solid var(--rule-2);border-radius:8px;font-size:14px;font-weight:500}#view-map #mapa-p .fi:hover{background:var(--hover)}
+
+#view-map header{display:flex;gap:8px 16px;align-items:center;padding:8px 20px;border-bottom:1px solid var(--rule)}
+#mapa-ruta{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:0 9px;font:22px/1.15 var(--serif)}#view-map #mapa-ruta button{min-height:44px;color:var(--muted)}#view-map #mapa-ruta button:hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}#view-map #mapa-ruta button:last-child{color:var(--ink)}#mapa-ruta span{color:#aaa59b}
+#mapa-q{width:210px;min-height:44px;padding:0 12px;border:1px solid #d3d1cb;border-radius:8px}
+
+#mapa-g{position:absolute;inset:0;background:#f7f6f3;overflow:hidden}#mapa-g svg{display:block;width:100%;height:100%}
+#mapa-g text{font-family:Inter,sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:#f7f6f3;stroke-width:4px;stroke-linejoin:round}#mapa-g .c text{font-family:var(--serif)}
+#mapa-g .n{cursor:pointer;outline:none}#mapa-g .n:hover text,#mapa-g .n:focus-visible text{text-decoration:underline;text-decoration-thickness:1px}#mapa-g .n:focus-visible .s{stroke:#1a1916;stroke-width:3}
+#mapa-g .s{transition:transform .18s}@media(hover:hover){#mapa-g .n:hover circle.s{transform:scale(1.14)}}#mapa-g .n:active circle.s{transform:scale(.92)}#mapa-svg{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#view-map #mapa-leer,#view-map #mapa-lista{position:absolute;min-height:44px;padding:0 18px;border-radius:8px;font-size:15px;font-weight:500;white-space:nowrap}#view-map #mapa-leer{left:0;top:0;background:var(--ink);color:#fff}#view-map #mapa-leer:hover{background:#3a3832}#view-map #mapa-lista{right:16px;top:14px;background:#fff;border:1px solid #d3d1cb;font-size:14px;padding:0 15px}#view-map #mapa-lista:hover{background:#efede8}
+#mapa-ley{position:absolute;left:20px;bottom:14px;margin:0;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 16px;pointer-events:none}#mapa-ley i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #555;margin-right:6px}#mapa-ley i.f{background:#555}
+#view-map #mapa-sube{position:absolute;left:16px;top:14px;min-height:44px;padding:0 15px;background:#fff;border:1px solid #d3d1cb;border-radius:8px;font-size:14px;font-weight:500}#view-map #mapa-sube:hover{background:#efede8}[hidden]{display:none!important}
+
+#mapa-p{position:absolute;z-index:6;right:0;top:0;bottom:0;width:46%;background:#fff;overflow:auto;overscroll-behavior:contain;border-left:1px solid var(--rule);transform:translateX(100%);visibility:hidden;transition:transform .42s cubic-bezier(.3,.7,.2,1),visibility 0s .42s;outline:none}#mapa-p.on{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.3,.7,.2,1)}
+#mapa-pb{position:sticky;top:0;z-index:1;background:#fff;border-bottom:1px solid var(--rule);padding:4px 36px}#view-map #mapa-pb button{min-height:44px;font-size:14px;font-weight:500}#mapa-pb button:hover{text-decoration:underline;text-underline-offset:3px}
+#mapa-p article{max-width:680px;margin:auto;padding:34px 36px 70px}
+#view-map #mapa-p h1{font:46px/1.04 var(--serif)}#mapa-p .k{font-size:14px;color:var(--muted);margin:0 0 6px;display:flex;align-items:center;gap:8px}#mapa-p .k i{width:10px;height:10px;border-radius:50%}
+#mapa-p .t{font:25px/1.3 var(--serif);margin:14px 0 0}
+#view-map #mapa-p h2{font:600 15px/1.3 Inter,sans-serif;margin:34px 0 0;padding-bottom:7px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between;gap:12px}#mapa-p h2 small{font-weight:400;color:var(--muted);font-size:13px}
+#view-map #mapa-p h3{font:23px/1.2 var(--serif);margin:24px 0 0}#mapa-p p{margin:12px 0 0}#mapa-p .x ul{margin:10px 0 0;padding-left:20px}#mapa-p .x li{margin:5px 0;padding-left:4px}#mapa-p .x li::marker{color:#9a958b}
+#mapa-p .ls{list-style:none;margin:0;padding:0}#mapa-p .ls>li{border-bottom:1px solid var(--rule)}#view-map #mapa-p .ls button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;width:100%;padding:11px 0;align-items:baseline}#mapa-p .ls b{font:22px/1.15 var(--serif);font-weight:400}#mapa-p .ls button:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}#mapa-p .ls span{grid-column:1/-1;font-size:14.5px;line-height:1.45;color:#4a4740}#mapa-p .ls small{font-size:13px;color:var(--muted)}#mapa-p .ls .s{display:block;padding:11px 0}#mapa-p .ls .s span{display:block}
+#mapa-p .no{color:var(--muted)}#mapa-p .w{font-size:14px;color:var(--muted);margin-top:10px}
+@media(max-width:820px){#view-map header{flex-wrap:wrap;padding:calc(2px + env(safe-area-inset-top)) 16px 8px;gap:0}#mapa-ruta{flex:0 0 100%;font-size:20px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap}#mapa-ruta button{flex:none}#mapa-q{width:100%;font-size:16px}#mapa-p{position:fixed;z-index:45;width:100%;border:0;transform:translateY(100%)}#mapa-pb{padding:calc(4px + env(safe-area-inset-top)) 18px 4px}#mapa-p article{padding:22px 18px calc(60px + env(safe-area-inset-bottom))}#view-map #mapa-p h1{font-size:38px}#mapa-p .t{font-size:22px}#mapa-ley{left:16px;right:16px;bottom:10px}}
+@media(prefers-reduced-motion:reduce){#mapa-p,#mapa-p.on,#mapa-g .s{transition:none}}
+
+@media (max-width:759px){
+  body.en-mapa .topbar{display:none}
+  #view-map{height:calc(100vh - var(--tabs));height:calc(100dvh - var(--tabs));border:0}
+}
 </style>
 </head>
 <body>
@@ -652,9 +694,13 @@ section.view > #books{margin-top:24px}
   </section>
 
   <!-- ================= MAPA ================= -->
-  <section class="view" id="view-map" hidden>
-    <h1 class="page-title">Mapa</h1>
-    <p class="lede">Aquí irá el mapa de conocimiento: campos, escuelas y autores, con tus libros colgando de ellos. Todavía está en preparación.</p>
+  <section class="view" id="view-map" aria-label="Mapa" hidden>
+    <header><nav id="mapa-ruta" aria-label="Dónde estás"></nav><input id="mapa-q" type="search" list="mapa-dl" placeholder="Buscar en el mapa" aria-label="Buscar escuela, autor o libro" autocomplete="off"><datalist id="mapa-dl"></datalist></header>
+    <div id="mapa-app">
+      <div id="mapa-g"><svg id="mapa-svg" role="group" aria-label="Mapa de escuelas, autores y libros"></svg><button type="button" id="mapa-sube" hidden></button><button type="button" id="mapa-lista">Lista de escuelas</button><button type="button" id="mapa-leer" hidden>Leer</button><p id="mapa-ley"></p></div>
+      <div id="mapa-p" role="region" aria-label="Página" tabindex="-1" inert><div id="mapa-pb"><button type="button" id="mapa-cierra">← Volver al mapa</button></div><article id="mapa-art"></article></div>
+      <div id="mapa-aviso"><p role="status">Cargando el mapa…</p><button type="button" class="btn" hidden>Reintentar</button></div>
+    </div>
   </section>
 
   <!-- ================= DATOS ================= -->
@@ -4436,6 +4482,7 @@ function renderStorage() { $('#api-key').value = meta.apiKey || ''; }
 /* ---------------- navegación y render global ---------------- */
 let currentView = 'library';
 function showView(v) {
+  const antes = currentView;
   currentView = v;
   closeLibPop();
   $$('section.view').forEach(s => { s.hidden = s.id !== 'view-' + v; });
@@ -4443,6 +4490,7 @@ function showView(v) {
   if (v === 'library') renderLibrary();
   if (v === 'data') renderStorage();
   window.scrollTo(0, 0);
+  Mapa.vista(v, antes);
 }
 function renderAll() {
   renderList();
@@ -5239,6 +5287,133 @@ async function init() {
   // Primera vez en este navegador: medir las imágenes de «sin portada» y volver a pintar para ocultarlas
   if (!rellenos) calibrateRellenos().then(() => { if (rellenos) { state.brokenCovers.clear(); renderAll(); } }).catch(() => {});
 }
+/* ---------------- mapa de conocimiento ----------------
+   Los datos (escuelas, autores, apuntes y relaciones) vienen de /api/mapa; los libros van por id y su estado
+   y sus notas se leen de la biblioteca. Tocar un nodo acerca; tocar donde ya estás, o algo sin nada dentro, abre su página. */
+const Mapa = (() => {
+  const sec = $('#view-map'), aviso = $('#mapa-aviso');
+  let M = null, pidiendo = false, atras = false;
+  const di = (t, otra) => { aviso.hidden = false; $('p', aviso).textContent = t; $('button', aviso).hidden = !otra; };
+  async function carga() {
+    if (M || pidiendo) return;
+    if (!Drive.cloud) { di('El mapa solo está en noesis-lib.pages.dev.'); return; }
+    pidiendo = true; di('Cargando el mapa…');
+    try {
+      const r = await fetch('/api/mapa', { cache: 'no-store' });
+      if (r.status === 401) { di('Inicia sesión para ver el mapa.', true); return; }
+      if (!r.ok) throw 0;
+      M = monta(await r.json()); aviso.hidden = true;
+      if (currentView === 'map') M.entra();
+    } catch (e) { console.error(e); M = null; di('No se ha podido cargar el mapa. Comprueba la conexión.', true); }
+    finally { pidiendo = false; }
+  }
+  $('button', aviso).addEventListener('click', carga);
+  const anota = s => { try { history.pushState(s, ''); } catch (e) { /* */ } };
+  /* Al cambiar de sección. «Atrás» recorre el mapa y, al salir de él, vuelve a la sección anterior */
+  function vista(v, antes) {
+    document.body.classList.toggle('en-mapa', v === 'map');
+    if (v === antes) { if (v === 'map' && !M) carga(); return; }
+    if (!atras && v === 'map') anota({ mapa: M ? M.sitio() : null });
+    else if (!atras && antes === 'map') anota({ vista: v });
+    if (v === 'map') { if (M) M.entra(); else carga(); }
+  }
+  window.addEventListener('popstate', e => {
+    const s = e.state || {};
+    atras = true;
+    try {
+      if ('mapa' in s) { if (currentView !== 'map') showView('map'); if (M) M.ve(s.mapa); }
+      else if (currentView === 'map') showView(s.vista || 'library');
+      else if (s.vista && s.vista !== currentView) showView(s.vista);
+    } finally { atras = false; }
+  });
+  function monta(D) {
+const guarda=()=>anota({mapa:S});
+const FC={s:'#8c2f28',f:'#24577a',g:'#5b574f',m:'#7a4468'},NS='http://www.w3.org/2000/svg';
+const nf=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const par={};for(const c in D.c)for(const a of D.c[c].a)par[a]=c;
+const own=a=>D.a[a].w.length,cown=c=>D.c[c].a.reduce((n,a)=>n+own(a),0);
+const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
+const leaf=a=>!own(a);
+let S={c:null,a:null,w:null,p:false},W=0,H=0,cur={},raf=0;
+// ---------- grafo ----------
+const svg=$('#mapa-svg'),gh=document.createElementNS(NS,'g'),gl=document.createElementNS(NS,'g'),gn=document.createElementNS(NS,'g');svg.append(gh,gl,gn);
+const wrap=(t,n)=>{const o=[];let l='';for(const w of t.split(' ')){const q=l?l+' '+w:w;if(l&&q.length>n){o.push(l);l=w}else l=q}o.push(l);if(o.length>3){o.length=3;o[2]=o[2].replace(/[,;:]?$/,'…')}return o};
+const N={},L=[];
+const mk=(id,k,d,t,n,c,fill,parent)=>{const g=document.createElementNS(NS,'g');g.setAttribute('class','n '+k);g.setAttribute('role','button');g.dataset.id=id;g.setAttribute('aria-label',t);
+ g.innerHTML=(k==='w'?`<rect x="-22" y="-26" width="44" height="52" fill="transparent"/><path class="s" d="M-10 -14H8a3 3 0 0 1 3 3V14H-8a3 3 0 0 1-3-3V-13z" fill="${fill?c:'#f7f6f3'}" stroke="${c}" stroke-width="2"/><path d="M-11 11a3 3 0 0 1 3-3H11" fill="none" stroke="${fill?'#f7f6f3':c}" stroke-width="1.6"/>`:`<circle class="h" r="24" fill="transparent"/><circle class="s" fill="${fill?c:'#f7f6f3'}" stroke="${c}" stroke-width="2.4"/>`)+'<text></text>';
+ let z=null;if(k!=='w'){z=document.createElementNS(NS,'ellipse');z.setAttribute('fill',c);gh.append(z)}
+ gn.append(g);N[id]={id,z,k,d,t,n,g,c,parent,s:g.querySelector('.s'),x:g.querySelector('text')};g.setAttribute('visibility','hidden')};
+for(const c in D.c){const o=D.c[c];mk(c,'c',o,o.n,15,FC[o.f],cown(c)>0,null)}
+for(const a in D.a){const o=D.a[a],c=par[a];mk(a,'a',o,o.n,14,FC[D.c[c].f],own(a)>0,c);o.w.forEach((w,i)=>mk(a+'/'+i,'w',w,w.t,19,FC[D.c[c].f],true,a))}
+const ln=(a,b,k)=>{const p=document.createElementNS(NS,'path');p.setAttribute('fill','none');gl.append(p);L.push({a,b,k,p})};
+for(const r of D.r)ln(r[0],r[1],'r');for(const a in D.a){ln(par[a],a,'t');D.a[a].w.forEach((w,i)=>ln(a,a+'/'+i,'t'))}
+const ring=(n,i,rx,ry)=>{const s=n===2?0:-Math.PI/2+(n%2?0:Math.PI/n);const t=s+i*2*Math.PI/n;return[Math.cos(t)*rx,Math.sin(t)*ry]};
+function goal(){const o={},full=W,pw=S.p&&full>820?full*.46:0,V=full-pw,sm=V<560,px=sm?52:84,py=sm?40:62,w0=V-2*px,h0=H-py*2-(sm?54:34),cx=V/2,cy=H/2+(sm?4:6),A0=S.a&&!leaf(S.a)?S.a:null;
+ const P0=c=>{const d=D.c[c];return[px+(d.x-85)/830*w0,py+(sm?34:0)+(d.y-80)/825*(h0-(sm?34:0))]};
+ const rx=Math.min(V/2-(sm?52:88),330),ry=Math.min(H/2-(sm?88:92),290),K=4.5,fy=cy-(sm?34:44);
+ // foco: el nodo crece hasta ser el fondo del mapa nuevo
+ const foc=(r,f)=>({x:cx,y:fy,r,o:1,f,hx:rx+(sm?70:130),hy:ry+(sm?74:84),hd:cy-fy,ho:.075});
+ for(const c in D.c){const[x,y]=P0(c);if(!S.c)o[c]=c==='otros'?{x:cx,y:H+60,r:8,o:0,f:16}:{x,y,r:(sm?7:9)+Math.sqrt(D.c[c].a.length)*(sm?2:3.2),o:1,f:sm?14:19};
+  else if(c===S.c)o[c]=A0?{x:cx,y:fy,r:sm?40:60,o:0,f:sm?18:25,hx:(rx+130)*3,hy:(ry+84)*3,hd:0,ho:.05}:foc(sm?20:30,sm?19:26);
+  else{const[a,b]=S.c==='otros'?[cx,H]:P0(S.c);o[c]={x:cx+(x-a)*K,y:cy+(y-b)*K,r:sm?26:44,o:0,f:sm?14:19}}}
+ for(const a in D.a){const c=par[a],A=D.c[c].a,z=o[c];if(c!==S.c){o[a]={x:z.x,y:z.y,r:2,o:0,f:sm?13:15};continue}const[dx,dy]=ring(A.length,A.indexOf(a),rx,ry),[ex,ey]=A0?ring(A.length,A.indexOf(A0),rx,ry):[0,0];
+  if(!A0)o[a]={x:cx+dx,y:cy+dy,r:(sm?8:10)+(a===S.a?4:0),o:1,f:sm?13:15};else if(a===A0)o[a]=foc(sm?16:24,sm?19:25);else o[a]={x:cx+(dx-ex)*K,y:cy+(dy-ey)*K,r:sm?20:30,o:0,f:sm?13:15}}
+ for(const a in D.a)D.a[a].w.forEach((w,i,ws)=>{const z=o[a],id=a+'/'+i;if(a!==A0){o[id]={x:z.x,y:z.y,r:.1,o:0,f:sm?13:14};return}
+  const n=ws.length,t=n===1?Math.PI/2:n===2?[Math.PI*.82,Math.PI*.18][i]:Math.PI*(1.08-i*1.16/(n-1)),yy=Math.min(ry,230)+(cy-fy);
+  o[id]={x:cx+Math.cos(t)*rx*.95,y:fy+Math.sin(t)*yy*(n===1?.95:1)+(n>1?6:0),r:S.w===i?1.5:1.15,o:1,f:sm?13:14}});
+ for(const i in o){const q=o[i];if(q.hx===undefined){q.hx=q.hy=q.r;q.hd=0;q.ho=0}}return o}
+let hov=null;const rd=$('#mapa-leer'),foco=()=>S.a&&!leaf(S.a)?S.a:S.c;
+
+function paint(){for(const id in N){const n=N[id],q=cur[id],v=q.o>.02;if(n.z){const h=q.ho>.002;n.z.setAttribute('visibility',h?'visible':'hidden');if(h){n.z.setAttribute('cx',q.x);n.z.setAttribute('cy',q.y+q.hd);n.z.setAttribute('rx',q.hx);n.z.setAttribute('ry',q.hy);n.z.setAttribute('opacity',q.ho)}}n.g.setAttribute('visibility',v?'visible':'hidden');if(!v)continue;n.g.setAttribute('transform',`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})`);n.g.setAttribute('opacity',(hov&&!S.c&&n.k==='c'&&!hov.has(id)?.3:1)*q.o);
+  const r=n.k==='w'?15*q.r:q.r;if(n.k==='w'){n.s.parentNode.querySelectorAll('path').forEach(p=>p.setAttribute('transform',`scale(${q.r})`))}else n.s.setAttribute('r',q.r);
+  const f=Math.round(q.f);if(n.f!==f){n.f=f;n.x.setAttribute('font-size',f);n.x.innerHTML=wrap(n.t,n.n).map((l,i)=>`<tspan x="0" dy="${i?f*1.08:0}">${esc(l)}</tspan>`).join('');n.l=n.x.childNodes.length}n.x.setAttribute('y',r+f+3);n.b=r+f+3+(n.l-1)*f*1.08}
+ for(const l of L){const a=cur[l.a],b=cur[l.b],o=l.k==='r'?(S.c?0:Math.min(a.o,b.o)):Math.min(a.o,b.o);l.p.setAttribute('visibility',o>.02?'visible':'hidden');if(o<=.02)continue;
+  const h=hov&&hov.me&&(l.a===hov.me||l.b===hov.me);l.p.setAttribute('d',`M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}`);l.p.setAttribute('stroke',h?'#1a1916':l.k==='t'?N[l.b].c:'#a9a499');l.p.setAttribute('stroke-width',h?1.8:1.1);l.p.setAttribute('opacity',(hov&&!h&&l.k==='r'?.25:l.k==='t'?.55:.8)*o)}
+ const F=foco();if(F&&!rd.hidden){const q=cur[F];rd.style.transform=`translate(${q.x}px,${q.y+N[F].b+12}px) translateX(-50%)`;rd.style.opacity=Math.max(0,q.o*(q.ho/.075)*2-1)}}
+function go(fast){cancelAnimationFrame(raf);const to=goal(),fr=cur;if(fast||!Object.keys(fr).length||matchMedia('(prefers-reduced-motion:reduce)').matches){cur=to;paint();return}
+ const t0=performance.now(),st=t=>{const k=Math.min(1,(t-t0)/720),e=k<.5?4*k*k*k:1-Math.pow(2-2*k,3)/2,o={};for(const i in to){const a=fr[i],b=to[i];o[i]={};for(const p in b)o[i][p]=a[p]+(b[p]-a[p])*e}cur=o;paint();if(k<1)raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)}
+// ---------- página ----------
+const blocks=b=>{let h='',u=false;for(const[k,t,ld]of b){if(k==='l'){if(!u){h+='<ul>';u=true}h+=`<li>${esc(t)}</li>`;continue}if(u){h+='</ul>';u=false}h+=k==='h'?`<h3>${esc(t)}</h3>`:`<p>${ld?`<strong>${esc(ld)}.</strong>${esc(t.slice(ld.length+1))}`:esc(t)}</p>`}return h+(u?'</ul>':'')};
+const pg=p=>{const g=[];for(const x of p){const l=g[g.length-1];if(l&&l[1]===x-1)l[1]=x;else g.push([x,x])}const t=g.map(([a,b])=>a===b?a:b===a+1?`${a} y ${b}`:`${a} a ${b}`).join(', ');return(p.length>1?'páginas ':'página ')+t};
+const notes=(b,p)=>b.length?`<h2>Apuntes <small>${pg(p)}</small></h2><div class="x">${blocks(b)}</div>`:'';
+const rec=w=>state.records.get(w.i),st=w=>{const r=rec(w);return!r?'Ya no está':r.readStatus==='leido'?'Leído':r.readStatus==='leyendo'?'Leyendo':'Sin leer'};
+// Notas de la ficha: una línea corta sin números ni punto final es un título; en las demás, cada frase es un punto
+const fichaNotas=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.length<90&&!/\d/.test(l)&&!/[.:;]$/.test(l)?`<h3>${esc(l)}</h3>`:`<ul>${l.split(/(?<=\d)\.\s+|(?<=[a-záéíóúñ])\.\s+(?=[A-ZÁÉÍÓÚÑ])/).map(x=>`<li>${esc(x.replace(/\.$/,'').replace(/:(?=\d)/,': '))}</li>`).join('')}</ul>`).join('');
+const item=(id,t,s,x)=>`<li><button type="button" data-go="${id}"><b>${esc(t)}</b><small>${s}</small>${x?`<span>${esc(x)}</span>`:''}</button></li>`;
+function page(){let h='';if(!S.c){const ws=Object.values(D.a).flatMap(a=>a.w).map(rec).filter(Boolean),le=ws.filter(r=>r.readStatus==='leido').length,cn=ws.filter(r=>(r.notes||'').trim()).length;const li=c=>item(c,D.c[c].n,cown(c)?pl(cown(c),'libro','libros'):'Solo apuntes',D.c[c].t),cs=Object.keys(D.c).filter(c=>c!=='otros');h=`<h1>Teoría de la literatura</h1><p class="t">¿Qué explica una obra literaria? Cada escuela da una respuesta distinta.</p><p class="w">Solo aparecen las que están en tu biblioteca o en tus apuntes de Introducción a la teoría literaria: ${ws.length} libros, ${le} leídos y ${cn} con notas.</p><h2>Escuelas</h2><ul class="ls">${cs.map(li).join('')}</ul><h2>Fuera del mapa</h2><ul class="ls">${li('otros')}</ul>${notes(D.root.b,D.root.p)}`}
+ else if(!S.a){const c=D.c[S.c],rs=D.r.filter(r=>r[0]===S.c||r[1]===S.c);h=`<p class="k"><i style="background:${FC[c.f]}"></i>${S.c==='otros'?'Fuera del mapa':'Escuela'}</p><h1>${esc(c.n)}</h1><p class="t">${esc(c.t)}</p><h2>Autores</h2><ul class="ls">${c.a.map(a=>item(a,D.a[a].n,own(a)?pl(own(a),'libro','libros'):'Solo apuntes',D.a[a].t)).join('')}</ul>${notes(c.b,c.p)}${rs.length?'<h2>Relación con otras escuelas</h2>':''}<ul class="ls">${rs.map(r=>{const o=r[0]===S.c?r[1]:r[0];return item(o,D.c[o].n,r[2],r[3]+(r[4]?` (Apuntes, ${/\D/.test(r[4])?'páginas':'página'} ${r[4]})`:' (Relación añadida por Claude, no está en los apuntes)'))}).join('')}</ul>`}
+ else if(S.w===null){const a=D.a[S.a],c=D.c[S.c];h=`<p class="k"><i style="background:${FC[c.f]}"></i>${esc(c.n)}</p><h1>${esc(a.n)}</h1><p class="t">${esc(a.t)}</p>${a.w.length?`<h2>Libros en tu biblioteca</h2><ul class="ls">${a.w.map((w,i)=>item(S.a+'/'+i,w.t,st(w))).join('')}</ul>`:''}${notes(a.b,a.p)||(S.a==='caparros'||S.a==='yllera'?'':'<h2>Apuntes</h2><p class="no">Tus apuntes no hablan de este autor. Está aquí porque tienes un libro suyo. La frase de arriba es de Claude: conviene revisarla.</p>')}`}
+ else{const a=D.a[S.a],w=a.w[S.w],r=rec(w),no=((r&&r.notes)||'').trim(),key=nf(w.t.split(/[:;,]/)[0]).replace(/^(la|el|los|las) /,'').slice(0,26),m=[...a.b,...D.c[S.c].b].filter((b,i,z)=>b[0]!=='h'&&nf(b[1]).includes(key)&&z.findIndex(q=>q[1]===b[1])===i);
+  h=`<p class="k"><i style="background:${N[S.a].c}"></i>${esc(a.n)}</p><h1>${esc(w.t)}</h1><p class="t">${r?`En tu biblioteca, ${st(w).toLowerCase()}.`:'Este libro ya no está en tu biblioteca.'}</p>${r?'<button type="button" class="fi" data-ficha>Ver la ficha del libro</button>':''}${no?`<h2>Tus notas de lectura <small>los números son páginas del libro</small></h2><div class="x">${fichaNotas(no)}</div>`:r?'<h2>Tus notas de lectura</h2><p class="no">Todavía no tienes notas de este libro.</p>':''}${m.length?`<h2>Dónde sale en los apuntes</h2><div class="x">${blocks(m)}</div>`:''}<h2>Autor</h2><ul class="ls">${item(S.a,a.n,'',a.t)}</ul>`}
+ $('#mapa-art').innerHTML=h;$('#mapa-p').scrollTop=0}
+const crumbs=()=>{const a=[['','Teoría de la literatura']];if(S.c)a.push([S.c,D.c[S.c].n]);if(S.a)a.push([S.a,D.a[S.a].n]);if(S.w!==null)a.push([S.a+'/'+S.w,D.a[S.a].w[S.w].t]);$('#mapa-ruta').innerHTML=a.map(([i,t])=>`<button type="button" data-go="${i}">${esc(t)}</button>`).join('<span>/</span>')};
+// ---------- interacción: tocar acerca; tocar donde ya estás, o algo sin nada dentro, abre la página ----------
+const names=()=>{const s='<i class="f"></i>',h='<i></i>';return!S.c?`<span>${s}con libros tuyos</span><span>${h}solo en tus apuntes</span>`:foco()===S.c?`<span>${s}con libros dentro</span><span>${h}solo apuntes: abre su página</span>`:'<span>Toca un libro para abrir su página</span>'};
+function show(fast){hov=null;const F=foco(),on=S.p,P=$('#mapa-p'),was=P.classList.contains('on');rd.hidden=!F||on;if(F)rd.setAttribute('aria-label','Leer la página de '+N[F].t);
+ if(on){page();P.inert=false;P.classList.add('on');P.focus({preventScroll:true})}else{P.inert=true;P.classList.remove('on')}
+ $('#mapa-g').inert=on&&innerWidth<=820;$('#view-map header').inert=on&&innerWidth<=820;
+ crumbs();$('#mapa-ruta').scrollLeft=9999;$('#mapa-sube').hidden=!S.c;if(S.c)$('#mapa-sube').textContent='← '+(F!==S.c?D.c[S.c].n:'Escuelas');$('#mapa-lista').hidden=!!S.c||on;$('#mapa-ley').innerHTML=names();
+ for(const i in N){N[i].g.setAttribute('tabindex',goalVis(i)?0:-1);N[i].g.setAttribute('aria-label',N[i].t+(i===F||N[i].k==='w'||N[i].k==='a'&&leaf(i)?': abrir su página':': entrar'))}
+ go(fast);if(was&&!on&&F&&!fast)rd.focus({preventScroll:true})}
+function nav(id,p){if(p===undefined)p=S.p;if(!id)S={c:null,a:null,w:null,p};else if(D.c[id])S={c:id,a:null,w:null,p};else{const[a,w]=id.split('/');S={c:par[a],a,w:w===undefined?null:+w,p:p||leaf(a)||w!==undefined}}
+ show();guarda()}
+const tap=id=>nav(id,id===foco()?true:undefined);
+const shut=()=>nav(S.a&&!leaf(S.a)?S.a:S.c||'',false);
+const goalVis=i=>{const n=N[i];return n.k==='c'?S.c?i===foco():i!=='otros':n.k==='a'?foco()===S.c?n.parent===S.c:i===S.a:n.parent===foco()};
+const up=()=>nav(foco()!==S.c?S.c:'');
+sec.addEventListener('click',e=>{if(e.target.closest('[data-ficha]')){const r=rec(D.a[S.a].w[S.w]);if(r)openDetail(r);return}const b=e.target.closest('[data-go]');if(b)return nav(b.dataset.go);const n=e.target.closest('.n');if(n)return tap(n.dataset.id);if(e.target.closest('#mapa-leer'))return nav(foco(),true);if(e.target.closest('#mapa-lista'))return nav('',true);if(e.target.closest('#mapa-cierra'))return shut();if(e.target.closest('#mapa-sube'))return up();if(e.pointerType==='mouse'&&e.target.closest('#mapa-svg')&&(S.c||S.p))S.p?shut():up()});
+svg.addEventListener('keydown',e=>{const n=e.target.closest('.n');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap(n.dataset.id)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&currentView==='map'&&$('#modal').hidden)S.p?shut():S.c&&up()},true);
+svg.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||S.c)return;const n=e.target.closest('.n.c');const id=n&&n.dataset.id;if((hov&&hov.me)===(id||undefined)&&hov)return;if(!id){if(hov){hov=null;paint()}return}hov=new Set([id,...D.r.filter(r=>r[0]===id||r[1]===id).flatMap(r=>[r[0],r[1]])]);hov.me=id;paint()});
+const all=[...Object.keys(D.c).map(c=>[D.c[c].n,c]),...Object.keys(D.a).map(a=>[D.a[a].n,a]),...Object.keys(D.a).flatMap(a=>D.a[a].w.map((w,i)=>[w.t,a+'/'+i]))];$('#mapa-dl').innerHTML=all.map(a=>`<option value="${esc(a[0])}">`).join('');
+const find=ex=>{const q=nf($('#mapa-q').value.trim());if(!q)return;const a=all.find(a=>nf(a[0])===q)||(!ex&&all.find(a=>nf(a[0]).includes(q)));if(a){nav(a[1]);$('#mapa-q').value='';$('#mapa-q').blur()}};
+$('#mapa-q').addEventListener('input',e=>{if(e.inputType==='insertReplacementText'||!e.inputType)find(true)});$('#mapa-q').addEventListener('keydown',e=>{if(e.key==='Enter')find(false)});
+const ro=new ResizeObserver(()=>{const r=$('#mapa-g').getBoundingClientRect();if(!r.width||r.width===W&&r.height===H)return;W=r.width;H=r.height;go(true)});ro.observe($('#mapa-g'));
+const cero=()=>({c:null,a:null,w:null,p:false});
+return{sitio:()=>S,ve:s=>{S=s||cero();show()},entra:()=>{const r=$('#mapa-g').getBoundingClientRect();W=r.width;H=r.height;show(true)}};
+  }
+  return { vista };
+})();
 window.__app = { _test: { readBarcode, loadImage, locateBarcodes, toCanvas, zxingDecode, loadZX: () => loadScript(CDN.zxing) }, state, Core, processFiles, exportCSV, importCSV, lookupISBN, searchByTitle, DB, Drive, get meta() { return meta; } };
 init();
 })();
